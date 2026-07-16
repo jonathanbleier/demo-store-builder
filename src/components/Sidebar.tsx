@@ -8,6 +8,7 @@ import Tooltip from "./Tooltip";
 import AddOfferModal from "./AddOfferModal";
 import { useEditorStore } from "@/store/editorStore";
 import type { BrandKit, BlockType } from "@/store/editorStore";
+import { DEFAULT_ASSETS } from "@/lib/defaults";
 
 const APPCHARGE_LOGO = "/appcharge.svg";
 
@@ -147,48 +148,49 @@ function BrandKitTab({
       <div className="flex flex-col gap-3 px-6 pb-6 pt-3">
         <UploadCard
           label="Background image"
-          value={assets.backgroundImage}
+          value={assets.backgroundImage || DEFAULT_ASSETS.background}
           onUpload={(f) => onUpload("backgroundImage", f)}
           onRemove={() => onUpload("backgroundImage", null)}
         />
         <UploadCard
           label="Logo"
-          value={assets.logo}
+          value={assets.logo || DEFAULT_ASSETS.logo}
           onUpload={(f) => onUpload("logo", f)}
           onRemove={() => onUpload("logo", null)}
         />
         <UploadCard
+          label="Profile image"
+          value={assets.profileImage || DEFAULT_ASSETS.profileImage}
+          onUpload={(f) => onUpload("profileImage", f)}
+          onRemove={() => onUpload("profileImage", null)}
+        />
+        <UploadCard
           label="Button image"
-          value={assets.buttonImage}
+          value={assets.buttonImage || DEFAULT_ASSETS.buttonImage}
           onUpload={(f) => onUpload("buttonImage", f)}
           onRemove={() => onUpload("buttonImage", null)}
         />
         <UploadCard
-          label="Badge"
-          value={assets.badge}
+          label="Sale Badge"
+          value={assets.badge || DEFAULT_ASSETS.badge}
           onUpload={(f) => onUpload("badge", f)}
           onRemove={() => onUpload("badge", null)}
         />
         <UploadCard
           label="Emblem"
-          value={assets.emblem}
+          value={assets.emblem || DEFAULT_ASSETS.emblem}
           onUpload={(f) => onUpload("emblem", f)}
           onRemove={() => onUpload("emblem", null)}
         />
         <UploadCard
-          label="Left Ribbon"
-          value={assets.leftRibbon}
-          onUpload={(f) => onUpload("leftRibbon", f)}
-          onRemove={() => onUpload("leftRibbon", null)}
-        />
-        <UploadCard
-          label="Right Ribbon"
-          value={assets.rightRibbon}
+          label="Ribbon"
+          value={assets.rightRibbon || DEFAULT_ASSETS.rightRibbon}
           onUpload={(f) => onUpload("rightRibbon", f)}
           onRemove={() => onUpload("rightRibbon", null)}
         />
         <FontUploadCard
-          value={assets.font}
+          value={assets.font || DEFAULT_ASSETS.font}
+          defaultFilename="StoreOfferFont.ttf"
           onUpload={(f) => onUpload("font", f)}
           onRemove={() => onUpload("font", null)}
         />
@@ -200,10 +202,12 @@ function BrandKitTab({
 /* ─── Font upload card ─── */
 function FontUploadCard({
   value,
+  defaultFilename,
   onUpload,
   onRemove,
 }: {
   value: string | null;
+  defaultFilename?: string;
   onUpload: (f: File) => void;
   onRemove: () => void;
 }) {
@@ -265,7 +269,11 @@ function FontUploadCard({
         </div>
         <div>
           <p className="text-[12px] font-medium leading-4 text-[#18181b]">Font</p>
-          {value && <p className="mt-0.5 max-w-[140px] truncate text-[11px] text-[#7B7B7B]">{filename}</p>}
+          {value && (
+            <p className="mt-0.5 max-w-[140px] truncate text-[11px] text-[#7B7B7B]">
+              {filename || defaultFilename}
+            </p>
+          )}
         </div>
       </div>
 

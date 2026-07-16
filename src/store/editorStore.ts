@@ -5,19 +5,21 @@ export type BlockType = "header" | "footer" | "bundle-1" | "bundle-2" | "bundle-
 export type BundleLayout = "all-main" | "all-sub" | "main-sub";
 
 export interface HeaderConfig {
-  avatarImage: string | null;
   showLogo: boolean;
   playerName: string;
+  showPlayerName: boolean;
   balanceImage: string | null;
   balanceAmount: string;
+  showBalance: boolean;
 }
 
 export const DEFAULT_HEADER_CONFIG: HeaderConfig = {
-  avatarImage: null,
   showLogo: true,
   playerName: "Royal_Princess",
+  showPlayerName: true,
   balanceImage: null,
   balanceAmount: "500,000,000",
+  showBalance: true,
 };
 
 export interface ProductItem {
@@ -25,39 +27,81 @@ export interface ProductItem {
   amount: string;
   showSale: boolean;
   saleAmount: string;
+  visible: boolean;
 }
 
-export type ButtonStyle = "fixed" | "floating";
-export type LeftDecoration = "emblem" | "leftRibbon" | null;
+export type LeftDecoration = "emblem" | null;
 export type RightDecoration = "badge" | "rightRibbon" | null;
 
 export interface BundleConfig {
   layout: BundleLayout;
+  cornerRadius: number;
   bgImage: string | null;
+  bgColor: string;
   leftDecoration: LeftDecoration;
   rightDecoration: RightDecoration;
   mainProduct: ProductItem;
   subProducts: ProductItem[];
   buttonAmount: string;
-  buttonStyle: ButtonStyle;
+  buttonOffsetX: number;
+  buttonOffsetY: number;
+  buttonScale: number;
+  buttonFontSize: number;
+  buttonAmountColor: string;
+  productImageScale: number;
+  productAmountScale: number;
+  productOffsetX: number;
+  productOffsetY: number;
+  productAmountColor: string;
+  productAmountShadow: boolean;
+  badgeScale: number;
+  badgeOffsetX: number;
+  badgeOffsetY: number;
+  ribbonScale: number;
+  ribbonOffsetX: number;
+  ribbonOffsetY: number;
+  emblemScale: number;
+  emblemOffsetX: number;
+  emblemOffsetY: number;
 }
 
 export const DEFAULT_BUNDLE_CONFIG: BundleConfig = {
   layout: "main-sub",
+  cornerRadius: 12,
   bgImage: null,
+  bgColor: "#E7CF88",
   leftDecoration: null,
   rightDecoration: null,
-  mainProduct: { image: null, amount: "200,000", showSale: false, saleAmount: "100,000" },
+  mainProduct: { image: null, amount: "200,000", showSale: false, saleAmount: "100,000", visible: true },
   subProducts: [
-    { image: null, amount: "200,000", showSale: false, saleAmount: "100,000" },
-    { image: null, amount: "200,000", showSale: false, saleAmount: "100,000" },
-    { image: null, amount: "200,000", showSale: false, saleAmount: "100,000" },
-    { image: null, amount: "200,000", showSale: false, saleAmount: "100,000" },
-    { image: null, amount: "200,000", showSale: false, saleAmount: "100,000" },
-    { image: null, amount: "200,000", showSale: false, saleAmount: "100,000" },
+    { image: null, amount: "200,000", showSale: false, saleAmount: "100,000", visible: true },
+    { image: null, amount: "200,000", showSale: false, saleAmount: "100,000", visible: true },
+    { image: null, amount: "200,000", showSale: false, saleAmount: "100,000", visible: true },
+    { image: null, amount: "200,000", showSale: false, saleAmount: "100,000", visible: true },
+    { image: null, amount: "200,000", showSale: false, saleAmount: "100,000", visible: true },
+    { image: null, amount: "200,000", showSale: false, saleAmount: "100,000", visible: true },
   ],
   buttonAmount: "$99.90",
-  buttonStyle: "fixed",
+  buttonOffsetX: 0,
+  buttonOffsetY: 0,
+  buttonScale: 100,
+  buttonFontSize: 18,
+  buttonAmountColor: "#FFFFFF",
+  productImageScale: 100,
+  productAmountScale: 100,
+  productOffsetX: 0,
+  productOffsetY: 0,
+  productAmountColor: "#FFFFFF",
+  productAmountShadow: true,
+  badgeScale: 100,
+  badgeOffsetX: 0,
+  badgeOffsetY: 0,
+  ribbonScale: 100,
+  ribbonOffsetX: 0,
+  ribbonOffsetY: 0,
+  emblemScale: 100,
+  emblemOffsetX: 0,
+  emblemOffsetY: 0,
 };
 
 export interface Block {
@@ -86,8 +130,8 @@ export interface BrandKit {
   buttonImage: string | null;
   badge: string | null;
   emblem: string | null;
-  leftRibbon: string | null;
   rightRibbon: string | null;
+  profileImage: string | null;
   font: string | null;
 }
 
@@ -182,8 +226,8 @@ export const useEditorStore = create<EditorStore>((set) => ({
     buttonImage: null,
     badge: null,
     emblem: null,
-    leftRibbon: null,
     rightRibbon: null,
+    profileImage: null,
     font: null,
   },
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import PhoneFrame from "./PhoneFrame";
 import { useEditorStore } from "@/store/editorStore";
@@ -8,22 +8,8 @@ import { DEFAULT_ASSETS } from "@/lib/defaults";
 import type { Block } from "@/store/editorStore";
 
 // Bundle card assets
-const BUNDLE_BG =
-  "https://www.figma.com/api/mcp/asset/aaef7b7a-5f3c-4aec-ae0d-82e96f3542e1";
 const BUNDLE_PRICE_BTN =
   "https://www.figma.com/api/mcp/asset/1b86623c-ded4-4044-bc2b-e7667ce09423";
-const BUNDLE_MAIN_PRODUCT =
-  "https://www.figma.com/api/mcp/asset/4c135921-bed7-40fc-be5b-b413764af36d";
-const BUNDLE_SUB_1 =
-  "https://www.figma.com/api/mcp/asset/a26dff41-a524-45d6-b9f6-514378786f8b";
-const BUNDLE_SUB_2 =
-  "https://www.figma.com/api/mcp/asset/22b5cf32-4827-4c3e-b88a-f97bb50e8fc5";
-const BUNDLE_SUB_3 =
-  "https://www.figma.com/api/mcp/asset/2faf40d6-235a-4efd-b783-59c93c66da46";
-const BUNDLE_SUB_4 =
-  "https://www.figma.com/api/mcp/asset/02cd2025-26c5-477f-b7fc-168f24dc1ded";
-const BUNDLE_SUB_5 =
-  "https://www.figma.com/api/mcp/asset/b23b3cda-8201-4103-a454-6165db5b0da6";
 const BADGE_EMBLEM =
   "https://www.figma.com/api/mcp/asset/4645b7dd-d3c7-4db1-b564-d75d59972ae1";
 const BADGE_SALE =
@@ -32,7 +18,7 @@ const BADGE_SALE =
 const CUSTOM_FONT_FAMILY = "StoreOfferFont";
 
 export default function MobilePreview() {
-  const { activeTab, brandKit, headerBlock, footerBlock, items } = useEditorStore();
+  const { brandKit, headerBlock, footerBlock, items } = useEditorStore();
   const blocks: Block[] = [
     headerBlock,
     ...items.flatMap((item) =>
@@ -48,9 +34,9 @@ export default function MobilePreview() {
     buttonImage: brandKit.buttonImage || DEFAULT_ASSETS.buttonImage,
     badge: brandKit.badge || DEFAULT_ASSETS.badge,
     emblem: brandKit.emblem || DEFAULT_ASSETS.emblem,
-    leftRibbon: brandKit.leftRibbon || DEFAULT_ASSETS.leftRibbon,
     rightRibbon: brandKit.rightRibbon || DEFAULT_ASSETS.rightRibbon,
-    font: brandKit.font,
+    profileImage: brandKit.profileImage || DEFAULT_ASSETS.profileImage,
+    font: brandKit.font || DEFAULT_ASSETS.font,
   };
 
   useEffect(() => {
@@ -69,32 +55,8 @@ export default function MobilePreview() {
 
   return (
     <PhoneFrame>
-        <AnimatePresence mode="wait">
-          {activeTab === "blocks" ? (
-            <motion.div
-              key="blocks"
-              className="absolute inset-0"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-            >
-              <BlocksScreen resolvedAssets={resolvedAssets} blocks={blocks} offerFont={offerFont} />
-            </motion.div>
-          ) : (
-            <motion.div
-              key="brand-kit"
-              className="absolute inset-0"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-            >
-              <BrandKitScreen />
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </PhoneFrame>
+      <BlocksScreen resolvedAssets={resolvedAssets} blocks={blocks} offerFont={offerFont} />
+    </PhoneFrame>
   );
 }
 
@@ -105,8 +67,8 @@ interface ResolvedAssets {
   buttonImage: string;
   badge: string;
   emblem: string;
-  leftRibbon: string;
   rightRibbon: string;
+  profileImage: string;
   font: string | null;
 }
 
@@ -122,7 +84,6 @@ function BlocksScreen({
 }) {
   const bgSrc = resolvedAssets.background;
   const priceButtonSrc = resolvedAssets.buttonImage;
-  const leftRibbonSrc = resolvedAssets.leftRibbon;
   const rightRibbonSrc = resolvedAssets.rightRibbon;
 
   const headerBlock = blocks.find((b) => b.type === "header");
@@ -166,16 +127,15 @@ function BlocksScreen({
             >
               {/* Bottom-aligned content */}
               <div className="flex h-full flex-col justify-end px-[14px]">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center">
                   {/* Left: avatar + name/balance */}
                   <div className="flex items-center gap-[8px]">
-                    {/* Avatar circle with gold border */}
+                    {/* Avatar circle */}
                     <div
                       className="shrink-0 rounded-full"
                       style={{
                         width: 48,
                         height: 48,
-                        border: "1.143px solid #fcd04c",
                         background: "linear-gradient(90deg, #36253c 0%, #36253c 100%)",
                         overflow: "hidden",
                         position: "relative",
@@ -183,56 +143,62 @@ function BlocksScreen({
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={headerConfig?.avatarImage ?? "https://www.figma.com/api/mcp/asset/fcc952b9-cbac-415b-a5c6-4cda14c3ecaf"}
+                        src={resolvedAssets.profileImage}
                         alt=""
-                        style={{ position: "absolute", left: 0.23, top: 3.95, width: 45.253, height: 58.182, objectFit: "cover", pointerEvents: "none" }}
+                        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", pointerEvents: "none" }}
                       />
                     </div>
 
                     {/* Name + balance column */}
                     <div className="flex flex-col gap-[3px]">
-                      <p
-                        className="leading-none"
-                        style={{
-                          fontFamily: offerFont,
-                          fontSize: 12,
-                          color: "#fefbf8",
-                          textShadow: "0 1px 3px rgba(0,0,0,0.6)",
-                        }}
-                      >
-                        {headerConfig?.playerName ?? "Royal_Princess"}
-                      </p>
-                      <div className="flex items-center gap-[4px]">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={headerConfig?.balanceImage ?? "https://www.figma.com/api/mcp/asset/034efb72-01ca-4e2f-9e79-c8b8c2bae130"}
-                          alt=""
-                          style={{ width: 18, height: 17, objectFit: "contain" }}
-                        />
-                        <span
+                      {headerConfig?.showPlayerName !== false && (
+                        <p
                           className="leading-none"
                           style={{
                             fontFamily: offerFont,
-                            fontSize: 13,
+                            fontSize: 12,
                             color: "#fefbf8",
                             textShadow: "0 1px 3px rgba(0,0,0,0.6)",
                           }}
                         >
-                          {headerConfig?.balanceAmount ?? "500,000,000"}
-                        </span>
-                      </div>
+                          {headerConfig?.playerName ?? "Royal_Princess"}
+                        </p>
+                      )}
+                      {headerConfig?.showBalance !== false && (
+                        <div className="flex items-center gap-[4px]">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={headerConfig?.balanceImage ?? DEFAULT_ASSETS.balanceIcon}
+                            alt=""
+                            style={{ width: 18, height: 17, objectFit: "contain" }}
+                          />
+                          <span
+                            className="leading-none"
+                            style={{
+                              fontFamily: offerFont,
+                              fontSize: 13,
+                              color: "#fefbf8",
+                              textShadow: "0 1px 3px rgba(0,0,0,0.6)",
+                            }}
+                          >
+                            {headerConfig?.balanceAmount ?? "500,000,000"}
+                          </span>
+                        </div>
+                      )}
                     </div>
                   </div>
 
-                  {/* Right: game logo (hidden if showLogo is false) */}
-                  {headerConfig?.showLogo !== false && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={resolvedAssets.logo}
-                      alt="Logo"
-                      style={{ width: 64, height: 64, objectFit: "contain" }}
-                    />
-                  )}
+                  {/* Right: game logo slot — fixed 64x64 so hiding the logo never reflows the row's height */}
+                  <div style={{ width: 64, height: 64, marginLeft: "auto" }}>
+                    {headerConfig?.showLogo !== false && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={resolvedAssets.logo}
+                        alt="Logo"
+                        style={{ width: 64, height: 64, objectFit: "contain" }}
+                      />
+                    )}
+                  </div>
                 </div>
               </div>
             </motion.div>
@@ -240,7 +206,7 @@ function BlocksScreen({
         </AnimatePresence>
 
         {/* Bundle cards */}
-        <div className="flex flex-1 flex-col items-center justify-center gap-3 px-3 py-2">
+        <div className="flex flex-1 flex-col items-center justify-start gap-3 px-3 pb-2 pt-4">
           <AnimatePresence>
             {bundleBlocks.length === 0 && blocks.length === 0 && (
               <motion.div
@@ -250,13 +216,12 @@ function BlocksScreen({
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
               >
-                <ScaledBundle origWidth={343} origHeight={164}>
+                <ScaledBundle origWidth={343} origHeight={171.5}>
                   <BundleCard
                     priceButton={priceButtonSrc}
                     offerFont={offerFont}
                     badge={resolvedAssets.badge}
                     emblem={resolvedAssets.emblem}
-                    leftRibbon={leftRibbonSrc}
                     rightRibbon={rightRibbonSrc}
                   />
                 </ScaledBundle>
@@ -274,38 +239,132 @@ function BlocksScreen({
                 transition={{ duration: 0.24, delay: i * 0.04 }}
               >
                 {b.type === "bundle-1" && (
-                  <ScaledBundle origWidth={343} origHeight={b.config.buttonStyle === "floating" ? 210 : 164}>
+                  <ScaledBundle origWidth={343} origHeight={171.5}>
                     <BundleCard
                       bgImage={b.config.bgImage}
+                      bgColor={b.config.bgColor}
+                      cornerRadius={b.config.cornerRadius}
                       layout={b.config.layout}
                       leftDecoration={b.config.leftDecoration}
                       rightDecoration={b.config.rightDecoration}
                       priceButton={priceButtonSrc}
                       buttonAmount={b.config.buttonAmount}
-                      buttonStyle={b.config.buttonStyle}
+                      buttonOffsetX={b.config.buttonOffsetX}
+                      buttonOffsetY={b.config.buttonOffsetY}
+                      buttonScale={b.config.buttonScale}
+                      buttonFontSize={b.config.buttonFontSize}
+                      buttonAmountColor={b.config.buttonAmountColor}
+                      productImageScale={b.config.productImageScale}
+                      productAmountScale={b.config.productAmountScale}
+                      productOffsetX={b.config.productOffsetX}
+                      productOffsetY={b.config.productOffsetY}
+                      productAmountColor={b.config.productAmountColor}
+                      productAmountShadow={b.config.productAmountShadow}
+                      badgeScale={b.config.badgeScale}
+                      badgeOffsetX={b.config.badgeOffsetX}
+                      badgeOffsetY={b.config.badgeOffsetY}
+                      ribbonScale={b.config.ribbonScale}
+                      ribbonOffsetX={b.config.ribbonOffsetX}
+                      ribbonOffsetY={b.config.ribbonOffsetY}
+                      emblemScale={b.config.emblemScale}
+                      emblemOffsetX={b.config.emblemOffsetX}
+                      emblemOffsetY={b.config.emblemOffsetY}
                       offerFont={offerFont}
                       mainProduct={b.config.mainProduct}
                       subProducts={b.config.subProducts}
                       badge={resolvedAssets.badge}
                       emblem={resolvedAssets.emblem}
-                      leftRibbon={leftRibbonSrc}
                       rightRibbon={rightRibbonSrc}
                     />
                   </ScaledBundle>
                 )}
                 {b.type === "bundle-2" && (
                   <ScaledBundle origWidth={343} origHeight={164}>
-                    <BundleRow count={2} bgImage={b.config.bgImage} priceButton={priceButtonSrc} offerFont={offerFont} mainProduct={b.config.mainProduct} badge={resolvedAssets.badge} rightDecoration={b.config.rightDecoration} />
+                    <BundleRow
+                      count={2}
+                      bgImage={b.config.bgImage}
+                      bgColor={b.config.bgColor}
+                      cornerRadius={b.config.cornerRadius}
+                      priceButton={priceButtonSrc}
+                      buttonAmount={b.config.buttonAmount}
+                      buttonOffsetX={b.config.buttonOffsetX}
+                      buttonOffsetY={b.config.buttonOffsetY}
+                      buttonScale={b.config.buttonScale}
+                      buttonFontSize={b.config.buttonFontSize}
+                      buttonAmountColor={b.config.buttonAmountColor}
+                      productImageScale={b.config.productImageScale}
+                      productAmountScale={b.config.productAmountScale}
+                      productOffsetX={b.config.productOffsetX}
+                      productOffsetY={b.config.productOffsetY}
+                      productAmountColor={b.config.productAmountColor}
+                      productAmountShadow={b.config.productAmountShadow}
+                      badgeScale={b.config.badgeScale}
+                      badgeOffsetX={b.config.badgeOffsetX}
+                      badgeOffsetY={b.config.badgeOffsetY}
+                      ribbonScale={b.config.ribbonScale}
+                      ribbonOffsetX={b.config.ribbonOffsetX}
+                      ribbonOffsetY={b.config.ribbonOffsetY}
+                      emblemScale={b.config.emblemScale}
+                      emblemOffsetX={b.config.emblemOffsetX}
+                      emblemOffsetY={b.config.emblemOffsetY}
+                      offerFont={offerFont}
+                      mainProduct={b.config.mainProduct}
+                      badge={resolvedAssets.badge}
+                      emblem={resolvedAssets.emblem}
+                      rightRibbon={rightRibbonSrc}
+                      leftDecoration={b.config.leftDecoration}
+                      rightDecoration={b.config.rightDecoration}
+                    />
                   </ScaledBundle>
                 )}
                 {b.type === "bundle-3" && (
                   <ScaledBundle origWidth={338} origHeight={108}>
-                    <BundleRow count={3} bgImage={b.config.bgImage} priceButton={priceButtonSrc} offerFont={offerFont} mainProduct={b.config.mainProduct} badge={resolvedAssets.badge} rightDecoration={b.config.rightDecoration} />
+                    <BundleRow
+                      count={3}
+                      bgImage={b.config.bgImage}
+                      priceButton={priceButtonSrc}
+                      offerFont={offerFont}
+                      mainProduct={b.config.mainProduct}
+                      badge={resolvedAssets.badge}
+                      emblem={resolvedAssets.emblem}
+                      rightRibbon={rightRibbonSrc}
+                      leftDecoration={b.config.leftDecoration}
+                      rightDecoration={b.config.rightDecoration}
+                      badgeScale={b.config.badgeScale}
+                      badgeOffsetX={b.config.badgeOffsetX}
+                      badgeOffsetY={b.config.badgeOffsetY}
+                      ribbonScale={b.config.ribbonScale}
+                      ribbonOffsetX={b.config.ribbonOffsetX}
+                      ribbonOffsetY={b.config.ribbonOffsetY}
+                      emblemScale={b.config.emblemScale}
+                      emblemOffsetX={b.config.emblemOffsetX}
+                      emblemOffsetY={b.config.emblemOffsetY}
+                    />
                   </ScaledBundle>
                 )}
                 {b.type === "bundle-4" && (
                   <ScaledBundle origWidth={338} origHeight={80}>
-                    <BundleRow count={4} bgImage={b.config.bgImage} priceButton={priceButtonSrc} offerFont={offerFont} mainProduct={b.config.mainProduct} badge={resolvedAssets.badge} rightDecoration={b.config.rightDecoration} />
+                    <BundleRow
+                      count={4}
+                      bgImage={b.config.bgImage}
+                      priceButton={priceButtonSrc}
+                      offerFont={offerFont}
+                      mainProduct={b.config.mainProduct}
+                      badge={resolvedAssets.badge}
+                      emblem={resolvedAssets.emblem}
+                      rightRibbon={rightRibbonSrc}
+                      leftDecoration={b.config.leftDecoration}
+                      rightDecoration={b.config.rightDecoration}
+                      badgeScale={b.config.badgeScale}
+                      badgeOffsetX={b.config.badgeOffsetX}
+                      badgeOffsetY={b.config.badgeOffsetY}
+                      ribbonScale={b.config.ribbonScale}
+                      ribbonOffsetX={b.config.ribbonOffsetX}
+                      ribbonOffsetY={b.config.ribbonOffsetY}
+                      emblemScale={b.config.emblemScale}
+                      emblemOffsetX={b.config.emblemOffsetX}
+                      emblemOffsetY={b.config.emblemOffsetY}
+                    />
                   </ScaledBundle>
                 )}
               </motion.div>
@@ -313,87 +372,6 @@ function BlocksScreen({
           </AnimatePresence>
         </div>
 
-      </div>
-    </div>
-  );
-}
-
-/* ─── Brand Kit asset-manager screen (no storefront rendering) ─── */
-function BrandKitScreen() {
-  const { brandKit } = useEditorStore();
-
-  const slots: { key: keyof typeof brandKit; label: string }[] = [
-    { key: "backgroundImage", label: "Background"   },
-    { key: "logo",            label: "Logo"         },
-    { key: "buttonImage",     label: "Button"       },
-    { key: "badge",           label: "Badge"        },
-    { key: "emblem",          label: "Emblem"       },
-    { key: "leftRibbon",      label: "Left Ribbon"  },
-    { key: "rightRibbon",     label: "Right Ribbon" },
-  ];
-
-  return (
-    <div className="h-full w-full overflow-y-auto" style={{ background: "#16161e" }}>
-      {/* Header bar */}
-      <div className="flex items-center gap-2 px-4 pt-5 pb-3">
-        <div className="h-[3px] w-3 rounded-full bg-white/20" />
-        <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/30">
-          Brand Kit
-        </span>
-      </div>
-
-      {/* Asset slots */}
-      <div className="flex flex-col gap-2 px-3 pb-5">
-        {slots.map(({ key, label }) => {
-          const src = brandKit[key] as string | null;
-          return (
-            <motion.div
-              key={key}
-              layout
-              className="overflow-hidden rounded-xl"
-              style={{ background: "#1e1e2a" }}
-            >
-              {src ? (
-                /* Uploaded — show thumbnail */
-                <div className="flex items-center gap-3 px-3 py-2.5">
-                  <div
-                    className="h-10 w-10 shrink-0 overflow-hidden rounded-lg"
-                    style={{ background: "#2a2a38" }}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={src}
-                      alt={label}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[11px] font-medium text-white/80">{label}</p>
-                    <p className="text-[10px] text-white/30">Uploaded</p>
-                  </div>
-                  <div className="h-1.5 w-1.5 rounded-full bg-emerald-400/70" />
-                </div>
-              ) : (
-                /* Empty — clean placeholder */
-                <div className="flex items-center gap-3 px-3 py-2.5">
-                  <div
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
-                    style={{ background: "#2a2a38" }}
-                  >
-                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                      <rect x="1" y="1" width="12" height="12" rx="2" stroke="rgba(255,255,255,0.2)" strokeWidth="1.2" strokeDasharray="2.5 2" />
-                      <path d="M5 7l1.5 1.5L9 5" stroke="rgba(255,255,255,0.15)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[11px] font-medium text-white/40">{label}</p>
-                    <p className="text-[10px] text-white/20">No media</p>
-                  </div>
-                </div>
-              )}
-            </motion.div>
-          );
-        })}
       </div>
     </div>
   );
@@ -427,56 +405,132 @@ function ScaledBundle({
 /* ─── Bundle card ─── */
 interface BundleCardProps {
   bgImage?: string | null;
+  bgColor?: string;
+  cornerRadius?: number;
   layout?: "main-sub" | "all-main" | "all-sub";
-  leftDecoration?: "emblem" | "leftRibbon" | null;
+  leftDecoration?: "emblem" | null;
   rightDecoration?: "badge" | "rightRibbon" | null;
   priceButton?: string;
   buttonAmount?: string;
-  buttonStyle?: "fixed" | "floating";
+  buttonOffsetX?: number;
+  buttonOffsetY?: number;
+  buttonScale?: number;
+  buttonFontSize?: number;
+  buttonAmountColor?: string;
+  productImageScale?: number;
+  productAmountScale?: number;
+  productOffsetX?: number;
+  productOffsetY?: number;
+  productAmountColor?: string;
+  productAmountShadow?: boolean;
+  badgeScale?: number;
+  badgeOffsetX?: number;
+  badgeOffsetY?: number;
+  ribbonScale?: number;
+  ribbonOffsetX?: number;
+  ribbonOffsetY?: number;
+  emblemScale?: number;
+  emblemOffsetX?: number;
+  emblemOffsetY?: number;
   offerFont?: string;
   mainProduct?: { image: string | null; amount: string; showSale?: boolean; saleAmount?: string };
-  subProducts?: { image: string | null; amount: string; showSale?: boolean; saleAmount?: string }[];
+  subProducts?: { image: string | null; amount: string; showSale?: boolean; saleAmount?: string; visible?: boolean }[];
   badge?: string;
   emblem?: string;
-  leftRibbon?: string;
   rightRibbon?: string;
 }
 
-const BUNDLE_SUB_6 =
-  "https://www.figma.com/api/mcp/asset/4c135921-bed7-40fc-be5b-b413764af36d";
-const DEFAULT_SUB_SRCS = [BUNDLE_SUB_1, BUNDLE_SUB_2, BUNDLE_SUB_3, BUNDLE_SUB_4, BUNDLE_SUB_5, BUNDLE_SUB_6];
-
 function BundleCard({
   bgImage,
+  bgColor = "#E7CF88",
+  cornerRadius = 12,
   layout = "main-sub",
   leftDecoration = null,
   rightDecoration = null,
   priceButton,
   buttonAmount = "$99.90",
-  buttonStyle = "fixed",
+  buttonOffsetX = 0,
+  buttonOffsetY = 0,
+  buttonScale = 100,
+  buttonFontSize = 18,
+  buttonAmountColor = "#FFFFFF",
+  productImageScale = 100,
+  productAmountScale = 100,
+  productOffsetX = 0,
+  productOffsetY = 0,
+  productAmountColor = "#FFFFFF",
+  productAmountShadow = true,
+  badgeScale = 100,
+  badgeOffsetX = 0,
+  badgeOffsetY = 0,
+  ribbonScale = 100,
+  ribbonOffsetX = 0,
+  ribbonOffsetY = 0,
+  emblemScale = 100,
+  emblemOffsetX = 0,
+  emblemOffsetY = 0,
   offerFont = "'Lilita One', cursive",
   mainProduct,
   subProducts,
   badge,
   emblem,
-  leftRibbon,
   rightRibbon,
 }: BundleCardProps) {
-  const bgSrc = bgImage ?? BUNDLE_BG;
   const priceBtnSrc = priceButton ?? BUNDLE_PRICE_BTN;
-  const mainSrc = mainProduct?.image ?? BUNDLE_MAIN_PRODUCT;
+  const mainSrc = mainProduct?.image ?? DEFAULT_ASSETS.productMain;
   const mainAmount = mainProduct?.amount ?? "200,000";
-  const subItems = DEFAULT_SUB_SRCS.map((fallback, i) => ({
-    src: subProducts?.[i]?.image ?? fallback,
-    amount: subProducts?.[i]?.amount ?? "200,000",
-    showSale: subProducts?.[i]?.showSale ?? false,
-    saleAmount: subProducts?.[i]?.saleAmount ?? "100,000",
-  }));
+
+  // Track the price button image's natural aspect ratio and its box width so the
+  // price text can be centered on the actual rendered (contain-fit) image, not the box.
+  // Scaling the height (and letting width follow the aspect ratio) keeps the button's
+  // original proportions no matter the size slider value.
+  const BUTTON_HEIGHT = 40 * (buttonScale / 100);
+  const buttonBoxRef = useRef<HTMLDivElement>(null);
+  const [imgAspect, setImgAspect] = useState<number | null>(null);
+  const [boxWidth, setBoxWidth] = useState(343);
+
+  useEffect(() => {
+    let cancelled = false;
+    const img = new Image();
+    img.onload = () => {
+      if (!cancelled && img.naturalHeight > 0) setImgAspect(img.naturalWidth / img.naturalHeight);
+    };
+    img.src = priceBtnSrc;
+    return () => {
+      cancelled = true;
+    };
+  }, [priceBtnSrc]);
+
+  useEffect(() => {
+    const el = buttonBoxRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) setBoxWidth(entry.contentRect.width);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const renderedImgWidth = imgAspect ? Math.min(boxWidth, BUTTON_HEIGHT * imgAspect) : boxWidth;
+  const imgLeft = (boxWidth - renderedImgWidth) / 2;
+
+  const subItems = DEFAULT_ASSETS.productSubs
+    .map((fallback, i) => ({
+      src: subProducts?.[i]?.image ?? fallback,
+      amount: subProducts?.[i]?.amount ?? "200,000",
+      showSale: subProducts?.[i]?.showSale ?? false,
+      saleAmount: subProducts?.[i]?.saleAmount ?? "100,000",
+      visible: subProducts?.[i]?.visible ?? true,
+    }))
+    .filter((sub) => sub.visible);
+  const productImageScaleFactor = productImageScale / 100;
+  const productAmountScaleFactor = productAmountScale / 100;
+  const amountTextShadow = productAmountShadow ? "0 1px 2px rgba(0,0,0,0.5)" : "none";
 
   return (
     <motion.div
       className="relative"
-      style={{ width: 343, height: 164 }}
+      style={{ width: 343, height: 171.5 }}
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: "easeOut" }}
@@ -484,64 +538,34 @@ function BundleCard({
       {/* Single background — full rounded rect, extends behind button */}
       <AnimatePresence mode="sync">
         <motion.div
-          key={bgSrc}
-          className="absolute inset-0 overflow-hidden rounded-[12px]"
+          key={bgImage ?? DEFAULT_ASSETS.bundleBackground}
+          className="absolute inset-0 overflow-hidden"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
+          style={{ backgroundColor: bgColor, borderRadius: cornerRadius }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={bgSrc} alt="" className="h-full w-full object-cover" />
-
-          {/* Left ribbon — clips inside background corners */}
-          <AnimatePresence>
-            {leftDecoration === "leftRibbon" && leftRibbon && (
-              <motion.img
-                key="leftRibbon"
-                src={leftRibbon}
-                alt=""
-                className="absolute left-0 top-0 object-contain"
-                style={{ width: 56 }}
-                initial={{ opacity: 0, scale: 0.7 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.7 }}
-                transition={{ duration: 0.2, ease: "easeOut" }}
-              />
-            )}
-          </AnimatePresence>
-
-          {/* Right ribbon — clips inside background corners */}
-          <AnimatePresence>
-            {rightDecoration === "rightRibbon" && rightRibbon && (
-              <motion.img
-                key="rightRibbon"
-                src={rightRibbon}
-                alt=""
-                className="absolute right-0 top-0 object-contain"
-                style={{ width: 56 }}
-                initial={{ opacity: 0, scale: 0.7 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.7 }}
-                transition={{ duration: 0.2, ease: "easeOut" }}
-              />
-            )}
-          </AnimatePresence>
+          <img src={bgImage ?? DEFAULT_ASSETS.bundleBackground} alt="" className="h-full w-full object-cover" />
         </motion.div>
       </AnimatePresence>
 
-      {/* Products — offer frame area (Figma: height 124px) */}
-      <div className="absolute inset-x-0 top-0 flex items-center justify-center px-3" style={{ height: 124 }}>
+      {/* Products — offer frame area */}
+      <div
+        className="absolute inset-x-0 top-0 flex items-center justify-center px-3"
+        style={{ height: 131.5, transform: `translate(${productOffsetX}px, ${productOffsetY}px)` }}
+      >
 
         {/* ── Main + Sub ── */}
         {layout === "main-sub" && (
           <>
             <div className="flex shrink-0 flex-col items-center gap-1" style={{ width: 80 }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={mainSrc} alt="" className="h-[68px] w-[68px] object-contain" />
-              <p className="text-[16px] leading-none text-white" style={{ fontFamily: offerFont }}>{mainAmount}</p>
+              <img src={mainSrc} alt="" className="object-contain" style={{ width: 68 * productImageScaleFactor, height: 68 * productImageScaleFactor }} />
+              <p className="leading-none" style={{ fontFamily: offerFont, fontSize: 16 * productAmountScaleFactor, color: productAmountColor, textShadow: amountTextShadow }}>{mainAmount}</p>
               {mainProduct?.showSale && (
-                <p className="text-[12px] leading-none text-[#ff4747] line-through" style={{ fontFamily: offerFont }}>{mainProduct.saleAmount}</p>
+                <p className="leading-none text-[#ff4747] line-through" style={{ fontFamily: offerFont, fontSize: 12 * productAmountScaleFactor }}>{mainProduct.saleAmount}</p>
               )}
             </div>
             <div className="flex flex-wrap content-center gap-x-2 gap-y-2" style={{ width: 204, marginLeft: 12 }}>
@@ -549,11 +573,11 @@ function BundleCard({
                 <div key={i} className="flex flex-col items-start">
                   <div className="flex items-center gap-1">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={sub.src} alt="" className="h-[32px] w-[32px] object-contain" />
-                    <span className="text-[14px] leading-none text-white" style={{ fontFamily: offerFont }}>{sub.amount}</span>
+                    <img src={sub.src} alt="" className="object-contain" style={{ width: 32 * productImageScaleFactor, height: 32 * productImageScaleFactor }} />
+                    <span className="leading-none" style={{ fontFamily: offerFont, fontSize: 14 * productAmountScaleFactor, color: productAmountColor, textShadow: amountTextShadow }}>{sub.amount}</span>
                   </div>
                   {sub.showSale && (
-                    <span className="text-[11px] leading-none text-[#ff4747] line-through" style={{ fontFamily: offerFont, marginLeft: 34 }}>{sub.saleAmount}</span>
+                    <span className="leading-none text-[#ff4747] line-through" style={{ fontFamily: offerFont, fontSize: 11 * productAmountScaleFactor, marginLeft: 34 }}>{sub.saleAmount}</span>
                   )}
                 </div>
               ))}
@@ -570,11 +594,11 @@ function BundleCard({
             ].map((item, i) => (
               <div key={i} className="flex flex-col items-center gap-1" style={{ width: 85 }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={item.src} alt="" style={{ width: 76, height: 76 }} className="object-contain" />
-                <p className="text-[16px] leading-none text-white" style={{ fontFamily: offerFont }}>{item.amount}</p>
+                <img src={item.src} alt="" style={{ width: 76 * productImageScaleFactor, height: 76 * productImageScaleFactor }} className="object-contain" />
+                <p className="leading-none" style={{ fontFamily: offerFont, fontSize: 16 * productAmountScaleFactor, color: productAmountColor, textShadow: amountTextShadow }}>{item.amount}</p>
                 <p
-                  className="text-[12px] leading-none line-through"
-                  style={{ fontFamily: offerFont, color: item.showSale ? "#ff4747" : "rgba(255,71,71,0)" }}
+                  className="leading-none line-through"
+                  style={{ fontFamily: offerFont, fontSize: 12 * productAmountScaleFactor, color: item.showSale ? "#ff4747" : "rgba(255,71,71,0)" }}
                 >
                   {item.saleAmount}
                 </p>
@@ -589,8 +613,8 @@ function BundleCard({
             {subItems.map((sub, i) => (
               <div key={i} className="flex items-center gap-1">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={sub.src} alt="" className="h-[40px] w-[40px] object-contain" />
-                <span className="text-[14px] leading-none text-white" style={{ fontFamily: offerFont }}>{sub.amount}</span>
+                <img src={sub.src} alt="" className="object-contain" style={{ width: 40 * productImageScaleFactor, height: 40 * productImageScaleFactor }} />
+                <span className="leading-none" style={{ fontFamily: offerFont, fontSize: 14 * productAmountScaleFactor, color: productAmountColor, textShadow: amountTextShadow }}>{sub.amount}</span>
               </div>
             ))}
           </div>
@@ -599,39 +623,38 @@ function BundleCard({
 
       {/* Price button */}
       <motion.div
+        ref={buttonBoxRef}
         className="absolute overflow-hidden"
-        animate={buttonStyle === "floating" ? {
-          top: 150,
-          left: 24,
-          right: 24,
-          borderTopLeftRadius: 20,
-          borderTopRightRadius: 20,
-          borderBottomLeftRadius: 20,
-          borderBottomRightRadius: 20,
-          boxShadow: "0 10px 24px rgba(50,180,40,0.28), 0 4px 10px rgba(0,0,0,0.12)",
-        } : {
-          top: 124,
+        animate={{
+          top: 123.5 - (BUTTON_HEIGHT - 40) / 2,
           left: 0,
           right: 0,
           borderTopLeftRadius: 0,
           borderTopRightRadius: 0,
           borderBottomLeftRadius: 12,
           borderBottomRightRadius: 12,
-          boxShadow: "0 0px 0px rgba(0,0,0,0)",
         }}
         transition={{ duration: 0.25, ease: "easeOut" }}
-        style={{ height: 40 }}
+        style={{ height: BUTTON_HEIGHT, x: buttonOffsetX, y: buttonOffsetY }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={priceBtnSrc} alt="" className="absolute inset-0 h-full w-full object-cover" />
-        <div className="relative flex h-full items-center justify-center">
-          <span className="text-[18px] text-white [text-shadow:0_0_2px_black]" style={{ fontFamily: offerFont }}>
+        <img
+          src={priceBtnSrc}
+          alt=""
+          className="absolute inset-0 h-full w-full object-contain"
+          style={{ objectPosition: "center" }}
+        />
+        <div
+          className="absolute top-0 flex h-full items-center justify-center"
+          style={{ left: imgLeft, width: renderedImgWidth }}
+        >
+          <span className="[text-shadow:0_0_2px_black]" style={{ fontFamily: offerFont, fontSize: buttonFontSize, color: buttonAmountColor }}>
             {buttonAmount}
           </span>
         </div>
       </motion.div>
 
-      {/* Left slot: Emblem or nothing */}
+      {/* Left slot: Emblem — always 1:1 at a 40px base size, scale/position configurable */}
       <AnimatePresence>
         {leftDecoration === "emblem" && emblem && (
           <motion.img
@@ -639,7 +662,13 @@ function BundleCard({
             src={emblem}
             alt=""
             className="absolute object-contain"
-            style={{ width: 48, left: -11, top: -8 }}
+            style={{
+              width: 40 * (emblemScale / 100),
+              height: 40 * (emblemScale / 100),
+              left: -11,
+              top: -8,
+              transform: `translate(${emblemOffsetX}px, ${emblemOffsetY}px)`,
+            }}
             initial={{ opacity: 0, scale: 0.7 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.7 }}
@@ -648,7 +677,7 @@ function BundleCard({
         )}
       </AnimatePresence>
 
-      {/* Right slot: Badge or nothing */}
+      {/* Right slot: Badge (Sale) or Ribbon — mutually exclusive, always 1:1 at a 40px base size */}
       <AnimatePresence>
         {rightDecoration === "badge" && badge && (
           <motion.img
@@ -656,7 +685,32 @@ function BundleCard({
             src={badge}
             alt=""
             className="absolute object-contain"
-            style={{ width: 48, right: -11, top: -8 }}
+            style={{
+              width: 40 * (badgeScale / 100),
+              height: 40 * (badgeScale / 100),
+              right: -11,
+              top: -8,
+              transform: `translate(${badgeOffsetX}px, ${badgeOffsetY}px)`,
+            }}
+            initial={{ opacity: 0, scale: 0.7 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.7 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+          />
+        )}
+        {rightDecoration === "rightRibbon" && rightRibbon && (
+          <motion.img
+            key="rightRibbon"
+            src={rightRibbon}
+            alt=""
+            className="absolute object-contain"
+            style={{
+              width: 40 * (ribbonScale / 100),
+              height: 40 * (ribbonScale / 100),
+              right: -11,
+              top: -8,
+              transform: `translate(${ribbonOffsetX}px, ${ribbonOffsetY}px)`,
+            }}
             initial={{ opacity: 0, scale: 0.7 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.7 }}
@@ -671,59 +725,194 @@ function BundleCard({
 /* ─── Bundle row (2 or 3 compact cards) ─── */
 function BundleRow({
   count,
+  bgImage,
+  bgColor = "#E7CF88",
+  cornerRadius = 12,
+  priceButton,
+  buttonAmount = "$99.90",
+  buttonOffsetX = 0,
+  buttonOffsetY = 0,
+  buttonScale = 100,
+  buttonFontSize = 18,
+  buttonAmountColor = "#FFFFFF",
+  productImageScale = 100,
+  productAmountScale = 100,
+  productOffsetX = 0,
+  productOffsetY = 0,
+  productAmountColor = "#FFFFFF",
+  productAmountShadow = true,
+  badgeScale = 100,
+  badgeOffsetX = 0,
+  badgeOffsetY = 0,
+  ribbonScale = 100,
+  ribbonOffsetX = 0,
+  ribbonOffsetY = 0,
+  emblemScale = 100,
+  emblemOffsetX = 0,
+  emblemOffsetY = 0,
   offerFont = "'Lilita One', cursive",
   mainProduct,
   badge,
+  emblem,
+  rightRibbon,
+  leftDecoration = null,
   rightDecoration = null,
 }: {
   count: 2 | 3 | 4;
   bgImage?: string | null;
+  bgColor?: string;
+  cornerRadius?: number;
   priceButton?: string;
+  buttonAmount?: string;
+  buttonOffsetX?: number;
+  buttonOffsetY?: number;
+  buttonScale?: number;
+  buttonFontSize?: number;
+  buttonAmountColor?: string;
+  productImageScale?: number;
+  productAmountScale?: number;
+  productOffsetX?: number;
+  productOffsetY?: number;
+  productAmountColor?: string;
+  productAmountShadow?: boolean;
+  badgeScale?: number;
+  badgeOffsetX?: number;
+  badgeOffsetY?: number;
+  ribbonScale?: number;
+  ribbonOffsetX?: number;
+  ribbonOffsetY?: number;
+  emblemScale?: number;
+  emblemOffsetX?: number;
+  emblemOffsetY?: number;
   offerFont?: string;
-  mainProduct?: { image: string | null; amount: string };
+  mainProduct?: { image: string | null; amount: string; showSale?: boolean; saleAmount?: string };
   badge?: string;
+  emblem?: string;
+  rightRibbon?: string;
+  leftDecoration?: "emblem" | null;
   rightDecoration?: "badge" | "rightRibbon" | null;
 }) {
   const cards = Array.from({ length: count });
   const prices = ["$49.90", "$79.90", "$99.90", "$19.90"];
-  const mainSrc = mainProduct?.image ?? BUNDLE_MAIN_PRODUCT;
+  const mainSrc = mainProduct?.image ?? DEFAULT_ASSETS.productMain;
   const mainAmount = mainProduct?.amount ?? "200,000";
-  const cardSz = count === 4 ? 80 : count === 3 ? 108 : 164;
+  // "2 in a row" is locked to a 1:1 square frame, independent of the 3/4-in-a-row sizing below.
+  const CARD_2_SIZE = 164;
+  const cardSz = count === 4 ? 80 : count === 3 ? 108 : CARD_2_SIZE;
   const btnTop = count === 4 ? 60 : count === 3 ? 82  : 124;
   const btnH   = count === 4 ? 20 : count === 3 ? 26  : 40;
   const imgSz  = count === 4 ? 32 : count === 3 ? 44  : 68;
   const gap    = count === 4 ? 6  : count === 3 ? 14  : 15;
 
+  // "2 in a row" gets full parameter parity with "1 in a row" (position/scale/color/shadow);
+  // 3/4-in-a-row keep their original compact hardcoded look untouched.
+  const productImageScaleFactor = productImageScale / 100;
+  const productAmountScaleFactor = productAmountScale / 100;
+  const amountTextShadow = productAmountShadow ? "0 1px 2px rgba(0,0,0,0.5)" : "none";
+  const scaledBtnH = btnH * (buttonScale / 100);
+  const adjustedBtnTop = btnTop - (scaledBtnH - btnH) / 2;
+
   return (
     <div className="flex" style={{ width: count === 4 ? 338 : count === 3 ? 338 : 343, gap }}>
       {cards.map((_, i) => (
-        <div key={i} className="relative" style={{ width: cardSz, height: cardSz }}>
-          {/* Gold card background */}
-          <div className="absolute inset-0 rounded-[10px]" style={{ backgroundColor: "#e6d087" }} />
+        <div key={i} className="relative" style={{ width: count === 2 ? CARD_2_SIZE : cardSz, height: count === 2 ? CARD_2_SIZE : cardSz }}>
+          {count === 2 ? (
+            <>
+              {/* Background — always 1:1; image is fit (not cropped) to fill the square exactly */}
+              <div className="absolute inset-0 overflow-hidden" style={{ backgroundColor: bgColor, borderRadius: cornerRadius }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={bgImage ?? DEFAULT_ASSETS.bundleBackground}
+                  alt=""
+                  className="h-full w-full"
+                  style={{ objectFit: "fill", objectPosition: "center" }}
+                />
+              </div>
 
-          {/* Product — centered horizontally, anchored near top */}
-          <div className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center gap-1" style={{ top: 10 }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={mainSrc} alt="" className="object-contain" style={{ width: imgSz, height: imgSz }} />
-            <p className="leading-none text-white" style={{ fontFamily: offerFont, fontSize: count === 4 ? 8 : count === 3 ? 10 : 16 }}>{mainAmount}</p>
-            <p className="leading-none line-through" style={{ fontFamily: offerFont, fontSize: count === 4 ? 7 : count === 3 ? 9 : 12, color: "#ff4747" }}>100,000</p>
-          </div>
+              {/* Product — position/scale/color/shadow all configurable */}
+              <div
+                className="absolute left-1/2 flex flex-col items-center gap-1"
+                style={{ top: 10 + productOffsetY, transform: `translate(calc(-50% + ${productOffsetX}px), 0)` }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={mainSrc} alt="" className="object-contain" style={{ width: imgSz * productImageScaleFactor, height: imgSz * productImageScaleFactor }} />
+                <p className="leading-none" style={{ fontFamily: offerFont, fontSize: 16 * productAmountScaleFactor, color: productAmountColor, textShadow: amountTextShadow }}>{mainAmount}</p>
+                {mainProduct?.showSale && (
+                  <p className="leading-none line-through" style={{ fontFamily: offerFont, fontSize: 12 * productAmountScaleFactor, color: "#ff4747" }}>{mainProduct.saleAmount ?? "100,000"}</p>
+                )}
+              </div>
 
-          {/* Green gradient button — sits at exact Figma position */}
-          <div
-            className="absolute inset-x-0 overflow-hidden rounded-bl-[12px] rounded-br-[12px]"
-            style={{ top: btnTop, height: btnH }}
-          >
-            <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, #6deb46, #44992a)" }} />
-            <div className="absolute inset-0" style={{ boxShadow: "inset 0 0 6px rgba(255,255,255,0.8)" }} />
-            <div className="relative flex h-full items-center justify-center">
-              <span className="text-white [text-shadow:0_0_2px_black]" style={{ fontFamily: offerFont, fontSize: count === 4 ? 8 : count === 3 ? 10 : 14 }}>
-                {prices[i] ?? "$99.90"}
-              </span>
-            </div>
-          </div>
+              {/* Button — real button image, position/scale/font/color all configurable */}
+              <div
+                className="absolute inset-x-0 overflow-hidden"
+                style={{
+                  top: adjustedBtnTop,
+                  height: scaledBtnH,
+                  borderBottomLeftRadius: cornerRadius,
+                  borderBottomRightRadius: cornerRadius,
+                  transform: `translate(${buttonOffsetX}px, ${buttonOffsetY}px)`,
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={priceButton ?? DEFAULT_ASSETS.buttonImage} alt="" className="absolute inset-0 h-full w-full object-contain" />
+                <div className="relative flex h-full items-center justify-center">
+                  <span className="[text-shadow:0_0_2px_black]" style={{ fontFamily: offerFont, fontSize: buttonFontSize, color: buttonAmountColor }}>
+                    {buttonAmount}
+                  </span>
+                </div>
+              </div>
 
-          {/* Badge — floats outside top-left corner of each card */}
+            </>
+          ) : (
+            <>
+              {/* Gold card background */}
+              <div className="absolute inset-0 rounded-[10px]" style={{ backgroundColor: "#e6d087" }} />
+
+              {/* Product — centered horizontally, anchored near top */}
+              <div className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center gap-1" style={{ top: 10 }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={mainSrc} alt="" className="object-contain" style={{ width: imgSz, height: imgSz }} />
+                <p className="leading-none text-white" style={{ fontFamily: offerFont, fontSize: count === 4 ? 8 : 10, textShadow: "0 1px 2px rgba(0,0,0,0.5)" }}>{mainAmount}</p>
+                <p className="leading-none line-through" style={{ fontFamily: offerFont, fontSize: count === 4 ? 7 : 9, color: "#ff4747" }}>100,000</p>
+              </div>
+
+              {/* Green gradient button */}
+              <div className="absolute inset-x-0 overflow-hidden rounded-bl-[12px] rounded-br-[12px]" style={{ top: btnTop, height: btnH }}>
+                <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, #6deb46, #44992a)" }} />
+                <div className="absolute inset-0" style={{ boxShadow: "inset 0 0 6px rgba(255,255,255,0.8)" }} />
+                <div className="relative flex h-full items-center justify-center">
+                  <span className="text-white [text-shadow:0_0_2px_black]" style={{ fontFamily: offerFont, fontSize: count === 4 ? 8 : 10 }}>
+                    {prices[i] ?? "$99.90"}
+                  </span>
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Left slot: Emblem — always 1:1 at a 40px base size, scale/position configurable (all counts) */}
+          <AnimatePresence>
+            {leftDecoration === "emblem" && emblem && (
+              <motion.img
+                key="emblem"
+                src={emblem}
+                alt=""
+                className="absolute object-contain"
+                style={{
+                  width: 40 * (emblemScale / 100),
+                  height: 40 * (emblemScale / 100),
+                  left: -11,
+                  top: -8,
+                  transform: `translate(${emblemOffsetX}px, ${emblemOffsetY}px)`,
+                }}
+                initial={{ opacity: 0, scale: 0.7 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.7 }}
+                transition={{ duration: 0.2, ease: "easeOut" }}
+              />
+            )}
+          </AnimatePresence>
+
+          {/* Right slot: Badge (Sale) or Ribbon — mutually exclusive, always 1:1 at a 40px base size (all counts) */}
           <AnimatePresence>
             {rightDecoration === "badge" && badge && (
               <motion.img
@@ -731,7 +920,32 @@ function BundleRow({
                 src={badge}
                 alt=""
                 className="absolute object-contain"
-                style={{ width: count === 4 ? 26 : count === 3 ? 36 : 48, left: -11, top: -8 }}
+                style={{
+                  width: 40 * (badgeScale / 100),
+                  height: 40 * (badgeScale / 100),
+                  right: -11,
+                  top: -8,
+                  transform: `translate(${badgeOffsetX}px, ${badgeOffsetY}px)`,
+                }}
+                initial={{ opacity: 0, scale: 0.7 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.7 }}
+                transition={{ duration: 0.2, ease: "easeOut" }}
+              />
+            )}
+            {rightDecoration === "rightRibbon" && rightRibbon && (
+              <motion.img
+                key="rightRibbon"
+                src={rightRibbon}
+                alt=""
+                className="absolute object-contain"
+                style={{
+                  width: 40 * (ribbonScale / 100),
+                  height: 40 * (ribbonScale / 100),
+                  right: -11,
+                  top: -8,
+                  transform: `translate(${ribbonOffsetX}px, ${ribbonOffsetY}px)`,
+                }}
                 initial={{ opacity: 0, scale: 0.7 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.7 }}

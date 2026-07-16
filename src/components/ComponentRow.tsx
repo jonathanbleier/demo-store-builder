@@ -48,7 +48,10 @@ export default function ComponentRow({ title, subtitle, iconBg, count = 1, onAdd
       </div>
 
       <button
-        onClick={onAdd}
+        onClick={(e) => {
+          e.stopPropagation();
+          onAdd();
+        }}
         className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-lg bg-[#4338ca] text-white transition-opacity hover:opacity-80"
         aria-label={`Add ${title}`}
       >

@@ -5,23 +5,14 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, ChevronDown } from "lucide-react";
 import UploadCard from "./UploadCard";
 import { useEditorStore, findBlockAnywhere } from "@/store/editorStore";
-import type { BundleLayout, ButtonStyle, ProductItem, Block, HeaderConfig } from "@/store/editorStore";
-
-const DEFAULT_AVATAR = "https://www.figma.com/api/mcp/asset/fcc952b9-cbac-415b-a5c6-4cda14c3ecaf";
-const DEFAULT_COIN = "https://www.figma.com/api/mcp/asset/034efb72-01ca-4e2f-9e79-c8b8c2bae130";
+import type { BundleLayout, ProductItem, Block, HeaderConfig } from "@/store/editorStore";
+import { DEFAULT_ASSETS } from "@/lib/defaults";
 
 const DRAWER_WIDTH = 350;
 
 // Default product images (fallback display when no upload)
-const DEFAULT_MAIN_IMG = "https://www.figma.com/api/mcp/asset/4c135921-bed7-40fc-be5b-b413764af36d";
-const DEFAULT_SUB_IMGS = [
-  "https://www.figma.com/api/mcp/asset/a26dff41-a524-45d6-b9f6-514378786f8b",
-  "https://www.figma.com/api/mcp/asset/22b5cf32-4827-4c3e-b88a-f97bb50e8fc5",
-  "https://www.figma.com/api/mcp/asset/2faf40d6-235a-4efd-b783-59c93c66da46",
-  "https://www.figma.com/api/mcp/asset/02cd2025-26c5-477f-b7fc-168f24dc1ded",
-  "https://www.figma.com/api/mcp/asset/b23b3cda-8201-4103-a454-6165db5b0da6",
-  "https://www.figma.com/api/mcp/asset/4c135921-bed7-40fc-be5b-b413764af36d",
-];
+const DEFAULT_MAIN_IMG = DEFAULT_ASSETS.productMain;
+const DEFAULT_SUB_IMGS = DEFAULT_ASSETS.productSubs;
 
 export default function ConfigDrawer() {
   const { headerBlock, footerBlock, items, activeBlock, activeTab, setActiveBlock, updateBlock, updateHeaderConfig } = useEditorStore();
@@ -94,6 +85,21 @@ export default function ConfigDrawer() {
                           <ChevronDown size={13} />
                         </div>
                       </div>
+                      <div className="flex flex-col gap-2">
+                        <div className="flex items-center justify-between">
+                          <p className="text-[11px] font-medium text-[#7B7B7B]">Corner radius</p>
+                          <p className="text-[11px] text-[#a3a3a3]">{block.config.cornerRadius ?? 12}px</p>
+                        </div>
+                        <input
+                          type="range"
+                          min={0}
+                          max={40}
+                          step={1}
+                          value={block.config.cornerRadius ?? 12}
+                          onChange={(e) => updateBlock(block.id, { cornerRadius: Number(e.target.value) })}
+                          className="w-full accent-[#818cf8]"
+                        />
+                      </div>
                     </section>
 
                     {/* ── Background ── */}
@@ -101,35 +107,83 @@ export default function ConfigDrawer() {
                       <SectionLabel>Background</SectionLabel>
                       <UploadCard
                         label="Background image"
-                        value={block.config.bgImage}
+                        value={block.config.bgImage || DEFAULT_ASSETS.bundleBackground}
                         onUpload={(f) => updateBlock(block.id, { bgImage: URL.createObjectURL(f) })}
                         onRemove={() => updateBlock(block.id, { bgImage: null })}
                       />
+                      <div>
+                        <p className="mb-2 text-[11px] font-medium text-[#7B7B7B]">Color</p>
+                        <div className="flex items-center gap-3">
+                          <label
+                            className="relative h-9 w-9 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-[#e4e4e7]"
+                            style={{ backgroundColor: block.config.bgColor }}
+                          >
+                            <input
+                              type="color"
+                              value={block.config.bgColor}
+                              onChange={(e) => updateBlock(block.id, { bgColor: e.target.value })}
+                              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                            />
+                          </label>
+                          <input
+                            type="text"
+                            value={block.config.bgColor}
+                            onChange={(e) => updateBlock(block.id, { bgColor: e.target.value })}
+                            className="h-9 flex-1 rounded-lg border border-[#e4e4e7] bg-white px-3 text-[13px] text-[#1e1b4b] outline-none transition-colors focus:border-[#818cf8] focus:ring-1 focus:ring-[#818cf8]/30"
+                            placeholder="#E7CF88"
+                          />
+                        </div>
+                      </div>
                     </section>
 
                     {/* ── Ribbons ── */}
                     <section className="flex flex-col gap-3 px-4 py-4">
-                      <SectionLabel>Ribbons</SectionLabel>
+                      <SectionLabel>Badges</SectionLabel>
                       <ToggleRow
-                        label="Badge"
+                        label="Sale"
                         checked={block.config.rightDecoration === "badge"}
                         onChange={(v) => updateBlock(block.id, { rightDecoration: v ? "badge" : null })}
                       />
+                      {block.config.rightDecoration === "badge" && (
+                        <BadgeAdjustSliders
+                          scale={block.config.badgeScale ?? 100}
+                          offsetX={block.config.badgeOffsetX ?? 0}
+                          offsetY={block.config.badgeOffsetY ?? 0}
+                          onScaleChange={(v) => updateBlock(block.id, { badgeScale: v })}
+                          onOffsetXChange={(v) => updateBlock(block.id, { badgeOffsetX: v })}
+                          onOffsetYChange={(v) => updateBlock(block.id, { badgeOffsetY: v })}
+                        />
+                      )}
                       <ToggleRow
-                        label="Right ribbon"
+                        label="Ribbon"
                         checked={block.config.rightDecoration === "rightRibbon"}
                         onChange={(v) => updateBlock(block.id, { rightDecoration: v ? "rightRibbon" : null })}
                       />
+                      {block.config.rightDecoration === "rightRibbon" && (
+                        <BadgeAdjustSliders
+                          scale={block.config.ribbonScale ?? 100}
+                          offsetX={block.config.ribbonOffsetX ?? 0}
+                          offsetY={block.config.ribbonOffsetY ?? 0}
+                          onScaleChange={(v) => updateBlock(block.id, { ribbonScale: v })}
+                          onOffsetXChange={(v) => updateBlock(block.id, { ribbonOffsetX: v })}
+                          onOffsetYChange={(v) => updateBlock(block.id, { ribbonOffsetY: v })}
+                        />
+                      )}
                       <ToggleRow
                         label="Emblem"
                         checked={block.config.leftDecoration === "emblem"}
                         onChange={(v) => updateBlock(block.id, { leftDecoration: v ? "emblem" : null })}
                       />
-                      <ToggleRow
-                        label="Left ribbon"
-                        checked={block.config.leftDecoration === "leftRibbon"}
-                        onChange={(v) => updateBlock(block.id, { leftDecoration: v ? "leftRibbon" : null })}
-                      />
+                      {block.config.leftDecoration === "emblem" && (
+                        <BadgeAdjustSliders
+                          scale={block.config.emblemScale ?? 100}
+                          offsetX={block.config.emblemOffsetX ?? 0}
+                          offsetY={block.config.emblemOffsetY ?? 0}
+                          onScaleChange={(v) => updateBlock(block.id, { emblemScale: v })}
+                          onOffsetXChange={(v) => updateBlock(block.id, { emblemOffsetX: v })}
+                          onOffsetYChange={(v) => updateBlock(block.id, { emblemOffsetY: v })}
+                        />
+                      )}
                     </section>
 
                     {/* ── Button ── */}
@@ -142,17 +196,87 @@ export default function ConfigDrawer() {
                         className="h-9 w-full rounded-lg border border-[#e4e4e7] bg-white px-3 text-[13px] text-[#1e1b4b] outline-none transition-colors focus:border-[#818cf8] focus:ring-1 focus:ring-[#818cf8]/30"
                         placeholder="e.g. $99.90"
                       />
-                      <div className="relative">
-                        <select
-                          value={block.config.buttonStyle ?? "fixed"}
-                          onChange={(e) => updateBlock(block.id, { buttonStyle: e.target.value as ButtonStyle })}
-                          className="w-full appearance-none rounded-lg border border-[#e4e4e7] bg-white px-3 py-2 pr-8 text-[13px] text-[#1e1b4b] outline-none focus:border-[#818cf8] focus:ring-1 focus:ring-[#818cf8]/30 cursor-pointer"
-                        >
-                          <option value="fixed">Fixed</option>
-                          <option value="floating">Floating</option>
-                        </select>
-                        <div className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#a3a3a3]">
-                          <ChevronDown size={13} />
+                      <div className="flex flex-col gap-2">
+                        <div className="flex items-center justify-between">
+                          <p className="text-[11px] font-medium text-[#7B7B7B]">X position</p>
+                          <p className="text-[11px] text-[#a3a3a3]">{block.config.buttonOffsetX ?? 0}px</p>
+                        </div>
+                        <input
+                          type="range"
+                          min={-160}
+                          max={160}
+                          step={1}
+                          value={block.config.buttonOffsetX ?? 0}
+                          onChange={(e) => updateBlock(block.id, { buttonOffsetX: Number(e.target.value) })}
+                          className="w-full accent-[#818cf8]"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-2">
+                        <div className="flex items-center justify-between">
+                          <p className="text-[11px] font-medium text-[#7B7B7B]">Y position</p>
+                          <p className="text-[11px] text-[#a3a3a3]">{block.config.buttonOffsetY ?? 0}px</p>
+                        </div>
+                        <input
+                          type="range"
+                          min={-80}
+                          max={80}
+                          step={1}
+                          value={block.config.buttonOffsetY ?? 0}
+                          onChange={(e) => updateBlock(block.id, { buttonOffsetY: Number(e.target.value) })}
+                          className="w-full accent-[#818cf8]"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-2">
+                        <div className="flex items-center justify-between">
+                          <p className="text-[11px] font-medium text-[#7B7B7B]">Image size</p>
+                          <p className="text-[11px] text-[#a3a3a3]">{block.config.buttonScale ?? 100}%</p>
+                        </div>
+                        <input
+                          type="range"
+                          min={50}
+                          max={150}
+                          step={1}
+                          value={block.config.buttonScale ?? 100}
+                          onChange={(e) => updateBlock(block.id, { buttonScale: Number(e.target.value) })}
+                          className="w-full accent-[#818cf8]"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-2">
+                        <div className="flex items-center justify-between">
+                          <p className="text-[11px] font-medium text-[#7B7B7B]">Font size</p>
+                          <p className="text-[11px] text-[#a3a3a3]">{block.config.buttonFontSize ?? 18}px</p>
+                        </div>
+                        <input
+                          type="range"
+                          min={10}
+                          max={28}
+                          step={1}
+                          value={block.config.buttonFontSize ?? 18}
+                          onChange={(e) => updateBlock(block.id, { buttonFontSize: Number(e.target.value) })}
+                          className="w-full accent-[#818cf8]"
+                        />
+                      </div>
+                      <div>
+                        <p className="mb-2 text-[11px] font-medium text-[#7B7B7B]">Price color</p>
+                        <div className="flex items-center gap-3">
+                          <label
+                            className="relative h-9 w-9 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-[#e4e4e7]"
+                            style={{ backgroundColor: block.config.buttonAmountColor ?? "#FFFFFF" }}
+                          >
+                            <input
+                              type="color"
+                              value={block.config.buttonAmountColor ?? "#FFFFFF"}
+                              onChange={(e) => updateBlock(block.id, { buttonAmountColor: e.target.value })}
+                              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                            />
+                          </label>
+                          <input
+                            type="text"
+                            value={block.config.buttonAmountColor ?? "#FFFFFF"}
+                            onChange={(e) => updateBlock(block.id, { buttonAmountColor: e.target.value })}
+                            className="h-9 flex-1 rounded-lg border border-[#e4e4e7] bg-white px-3 text-[13px] text-[#1e1b4b] outline-none transition-colors focus:border-[#818cf8] focus:ring-1 focus:ring-[#818cf8]/30"
+                            placeholder="#FFFFFF"
+                          />
                         </div>
                       </div>
                     </section>
@@ -160,6 +284,95 @@ export default function ConfigDrawer() {
                     {/* ── Products ── */}
                     <section className="flex flex-col gap-4 px-4 py-4">
                       <SectionLabel>Products</SectionLabel>
+
+                      <div className="flex flex-col gap-2">
+                        <div className="flex items-center justify-between">
+                          <p className="text-[11px] font-medium text-[#7B7B7B]">X position</p>
+                          <p className="text-[11px] text-[#a3a3a3]">{block.config.productOffsetX ?? 0}px</p>
+                        </div>
+                        <input
+                          type="range"
+                          min={-160}
+                          max={160}
+                          step={1}
+                          value={block.config.productOffsetX ?? 0}
+                          onChange={(e) => updateBlock(block.id, { productOffsetX: Number(e.target.value) })}
+                          className="w-full accent-[#818cf8]"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-2">
+                        <div className="flex items-center justify-between">
+                          <p className="text-[11px] font-medium text-[#7B7B7B]">Y position</p>
+                          <p className="text-[11px] text-[#a3a3a3]">{block.config.productOffsetY ?? 0}px</p>
+                        </div>
+                        <input
+                          type="range"
+                          min={-80}
+                          max={80}
+                          step={1}
+                          value={block.config.productOffsetY ?? 0}
+                          onChange={(e) => updateBlock(block.id, { productOffsetY: Number(e.target.value) })}
+                          className="w-full accent-[#818cf8]"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-2">
+                        <div className="flex items-center justify-between">
+                          <p className="text-[11px] font-medium text-[#7B7B7B]">Image scale</p>
+                          <p className="text-[11px] text-[#a3a3a3]">{block.config.productImageScale ?? 100}%</p>
+                        </div>
+                        <input
+                          type="range"
+                          min={50}
+                          max={150}
+                          step={1}
+                          value={block.config.productImageScale ?? 100}
+                          onChange={(e) => updateBlock(block.id, { productImageScale: Number(e.target.value) })}
+                          className="w-full accent-[#818cf8]"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-2">
+                        <div className="flex items-center justify-between">
+                          <p className="text-[11px] font-medium text-[#7B7B7B]">Amount scale</p>
+                          <p className="text-[11px] text-[#a3a3a3]">{block.config.productAmountScale ?? 100}%</p>
+                        </div>
+                        <input
+                          type="range"
+                          min={50}
+                          max={150}
+                          step={1}
+                          value={block.config.productAmountScale ?? 100}
+                          onChange={(e) => updateBlock(block.id, { productAmountScale: Number(e.target.value) })}
+                          className="w-full accent-[#818cf8]"
+                        />
+                      </div>
+                      <div>
+                        <p className="mb-2 text-[11px] font-medium text-[#7B7B7B]">Amount color</p>
+                        <div className="flex items-center gap-3">
+                          <label
+                            className="relative h-9 w-9 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-[#e4e4e7]"
+                            style={{ backgroundColor: block.config.productAmountColor ?? "#FFFFFF" }}
+                          >
+                            <input
+                              type="color"
+                              value={block.config.productAmountColor ?? "#FFFFFF"}
+                              onChange={(e) => updateBlock(block.id, { productAmountColor: e.target.value })}
+                              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                            />
+                          </label>
+                          <input
+                            type="text"
+                            value={block.config.productAmountColor ?? "#FFFFFF"}
+                            onChange={(e) => updateBlock(block.id, { productAmountColor: e.target.value })}
+                            className="h-9 flex-1 rounded-lg border border-[#e4e4e7] bg-white px-3 text-[13px] text-[#1e1b4b] outline-none transition-colors focus:border-[#818cf8] focus:ring-1 focus:ring-[#818cf8]/30"
+                            placeholder="#FFFFFF"
+                          />
+                        </div>
+                      </div>
+                      <ToggleRow
+                        label="Amount shadow"
+                        checked={block.config.productAmountShadow ?? true}
+                        onChange={(v) => updateBlock(block.id, { productAmountShadow: v })}
+                      />
 
                       {/* Main + Sub: 1 main + 6 sub */}
                       {block.config.layout === "main-sub" && (
@@ -185,6 +398,7 @@ export default function ConfigDrawer() {
                                 onImageChange={(img) => updateBlock(block.id, { subProducts: block.config.subProducts.map((s, idx) => idx === i ? { ...s, image: img } : s) })}
                                 onAmountChange={(amt) => updateBlock(block.id, { subProducts: block.config.subProducts.map((s, idx) => idx === i ? { ...s, amount: amt } : s) })}
                                 onSaleChange={(show, sale) => updateBlock(block.id, { subProducts: block.config.subProducts.map((s, idx) => idx === i ? { ...s, showSale: show, saleAmount: sale } : s) })}
+                                onVisibleChange={(v) => updateBlock(block.id, { subProducts: block.config.subProducts.map((s, idx) => idx === i ? { ...s, visible: v } : s) })}
                               />
                             ))}
                           </div>
@@ -211,6 +425,7 @@ export default function ConfigDrawer() {
                                 onImageChange={(img) => updateBlock(block.id, { subProducts: block.config.subProducts.map((s, idx) => idx === i ? { ...s, image: img } : s) })}
                                 onAmountChange={(amt) => updateBlock(block.id, { subProducts: block.config.subProducts.map((s, idx) => idx === i ? { ...s, amount: amt } : s) })}
                                 onSaleChange={(show, sale) => updateBlock(block.id, { subProducts: block.config.subProducts.map((s, idx) => idx === i ? { ...s, showSale: show, saleAmount: sale } : s) })}
+                                onVisibleChange={(v) => updateBlock(block.id, { subProducts: block.config.subProducts.map((s, idx) => idx === i ? { ...s, visible: v } : s) })}
                               />
                             </div>
                           ))}
@@ -229,6 +444,7 @@ export default function ConfigDrawer() {
                               onImageChange={(img) => updateBlock(block.id, { subProducts: block.config.subProducts.map((s, idx) => idx === i ? { ...s, image: img } : s) })}
                               onAmountChange={(amt) => updateBlock(block.id, { subProducts: block.config.subProducts.map((s, idx) => idx === i ? { ...s, amount: amt } : s) })}
                               onSaleChange={(show, sale) => updateBlock(block.id, { subProducts: block.config.subProducts.map((s, idx) => idx === i ? { ...s, showSale: show, saleAmount: sale } : s) })}
+                              onVisibleChange={(v) => updateBlock(block.id, { subProducts: block.config.subProducts.map((s, idx) => idx === i ? { ...s, visible: v } : s) })}
                             />
                           ))}
                         </div>
@@ -255,44 +471,14 @@ export default function ConfigDrawer() {
 /* ─── Header settings ─── */
 function HeaderSettings({ block, onChange }: { block: Block; onChange: (cfg: Partial<HeaderConfig>) => void }) {
   const cfg = block.headerConfig;
-  const avatarInputRef = useRef<HTMLInputElement>(null);
   const balanceInputRef = useRef<HTMLInputElement>(null);
 
   return (
     <>
-      {/* Avatar */}
-      <section className="flex flex-col gap-3 px-4 py-4">
-        <SectionLabel>Avatar</SectionLabel>
-        <div className="flex items-center gap-3">
-          <div
-            className="group relative h-12 w-12 shrink-0 cursor-pointer overflow-hidden rounded-full border-2 border-[#fcd04c]"
-            style={{ background: "linear-gradient(90deg, #36253c 0%, #36253c 100%)" }}
-            onClick={() => avatarInputRef.current?.click()}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={cfg.avatarImage ?? DEFAULT_AVATAR}
-              alt=""
-              className="absolute inset-0 h-full w-full object-cover"
-            />
-            <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/40">
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" className="opacity-0 transition-opacity group-hover:opacity-100">
-                <path d="M8.5 1.5a1.414 1.414 0 0 1 2 2L3.5 10.5l-3 .5.5-3 7.5-6.5Z" stroke="white" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </div>
-            <input ref={avatarInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) onChange({ avatarImage: URL.createObjectURL(file) });
-              e.target.value = "";
-            }} />
-          </div>
-          <p className="text-[12px] text-[#7B7B7B]">Click to upload avatar image</p>
-        </div>
-      </section>
-
       {/* Player name */}
       <section className="flex flex-col gap-3 px-4 py-4">
         <SectionLabel>Player name</SectionLabel>
+        <ToggleRow label="Show player name" checked={cfg.showPlayerName} onChange={(v) => onChange({ showPlayerName: v })} />
         <input
           type="text"
           value={cfg.playerName}
@@ -311,6 +497,7 @@ function HeaderSettings({ block, onChange }: { block: Block; onChange: (cfg: Par
       {/* Balance */}
       <section className="flex flex-col gap-3 px-4 py-4">
         <SectionLabel>Balance</SectionLabel>
+        <ToggleRow label="Show balance" checked={cfg.showBalance} onChange={(v) => onChange({ showBalance: v })} />
         {/* Balance icon */}
         <div>
           <p className="mb-2 text-[11px] font-medium text-[#7B7B7B]">Icon</p>
@@ -320,7 +507,7 @@ function HeaderSettings({ block, onChange }: { block: Block; onChange: (cfg: Par
               onClick={() => balanceInputRef.current?.click()}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={cfg.balanceImage ?? DEFAULT_COIN} alt="" className="h-full w-full object-contain p-0.5" />
+              <img src={cfg.balanceImage ?? DEFAULT_ASSETS.balanceIcon} alt="" className="h-full w-full object-contain p-0.5" />
               <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/30">
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="none" className="opacity-0 transition-opacity group-hover:opacity-100">
                   <path d="M8.5 1.5a1.414 1.414 0 0 1 2 2L3.5 10.5l-3 .5.5-3 7.5-6.5Z" stroke="white" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
@@ -373,11 +560,13 @@ interface ProductRowProps {
   onAmountChange: (amount: string) => void;
   onSaleChange: (showSale: boolean, saleAmount: string) => void;
   hideSale?: boolean;
+  onVisibleChange?: (visible: boolean) => void;
 }
 
-function ProductRow({ product, defaultImage, onImageChange, onAmountChange, onSaleChange, hideSale }: ProductRowProps) {
+function ProductRow({ product, defaultImage, onImageChange, onAmountChange, onSaleChange, hideSale, onVisibleChange }: ProductRowProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const displayImage = product.image || defaultImage;
+  const visible = product.visible ?? true;
 
   return (
     <div className="flex flex-col gap-2">
@@ -387,6 +576,7 @@ function ProductRow({ product, defaultImage, onImageChange, onAmountChange, onSa
           className="group relative h-10 w-10 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-[#e4e4e7] bg-[#f4f4f5]"
           onClick={() => inputRef.current?.click()}
           title="Replace image"
+          style={{ opacity: visible ? 1 : 0.4 }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={displayImage} alt="" className="h-full w-full object-contain p-0.5" />
@@ -414,7 +604,25 @@ function ProductRow({ product, defaultImage, onImageChange, onAmountChange, onSa
           className="h-9 flex-1 rounded-lg border border-[#e4e4e7] bg-white px-3 text-[13px] text-[#1e1b4b] outline-none transition-colors focus:border-[#818cf8] focus:ring-1 focus:ring-[#818cf8]/30"
           placeholder="Amount"
           inputMode="numeric"
+          style={{ opacity: visible ? 1 : 0.4 }}
         />
+
+        {onVisibleChange && (
+          <button
+            type="button"
+            role="switch"
+            aria-checked={visible}
+            onClick={() => onVisibleChange(!visible)}
+            title={visible ? "Hide item" : "Show item"}
+            className="relative h-5 w-9 shrink-0 rounded-full transition-colors duration-200 focus:outline-none"
+            style={{ backgroundColor: visible ? "#818cf8" : "#e4e4e7" }}
+          >
+            <span
+              className="absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-200"
+              style={{ transform: `translateX(${visible ? 17 : 2}px)` }}
+            />
+          </button>
+        )}
       </div>
 
       {/* Sale price row */}
@@ -445,6 +653,73 @@ function ProductRow({ product, defaultImage, onImageChange, onAmountChange, onSa
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+/* ─── Badge scale/position sliders (shared by Sale/Ribbon/Emblem) ─── */
+function BadgeAdjustSliders({
+  scale,
+  offsetX,
+  offsetY,
+  onScaleChange,
+  onOffsetXChange,
+  onOffsetYChange,
+}: {
+  scale: number;
+  offsetX: number;
+  offsetY: number;
+  onScaleChange: (v: number) => void;
+  onOffsetXChange: (v: number) => void;
+  onOffsetYChange: (v: number) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-2 rounded-lg bg-[#f9f9fb] p-2.5 pl-3">
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center justify-between">
+          <p className="text-[10px] font-medium text-[#7B7B7B]">Scale</p>
+          <p className="text-[10px] text-[#a3a3a3]">{scale}%</p>
+        </div>
+        <input
+          type="range"
+          min={50}
+          max={150}
+          step={1}
+          value={scale}
+          onChange={(e) => onScaleChange(Number(e.target.value))}
+          className="w-full accent-[#818cf8]"
+        />
+      </div>
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center justify-between">
+          <p className="text-[10px] font-medium text-[#7B7B7B]">X position</p>
+          <p className="text-[10px] text-[#a3a3a3]">{offsetX}px</p>
+        </div>
+        <input
+          type="range"
+          min={-40}
+          max={40}
+          step={1}
+          value={offsetX}
+          onChange={(e) => onOffsetXChange(Number(e.target.value))}
+          className="w-full accent-[#818cf8]"
+        />
+      </div>
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center justify-between">
+          <p className="text-[10px] font-medium text-[#7B7B7B]">Y position</p>
+          <p className="text-[10px] text-[#a3a3a3]">{offsetY}px</p>
+        </div>
+        <input
+          type="range"
+          min={-40}
+          max={40}
+          step={1}
+          value={offsetY}
+          onChange={(e) => onOffsetYChange(Number(e.target.value))}
+          className="w-full accent-[#818cf8]"
+        />
+      </div>
     </div>
   );
 }
