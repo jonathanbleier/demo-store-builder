@@ -63,6 +63,10 @@ export interface BundleConfig {
   emblemScale: number;
   emblemOffsetX: number;
   emblemOffsetY: number;
+  shadowEnabled: boolean;
+  shadowColor: string;
+  shadowOpacity: number;
+  shadowOffsetY: number;
 }
 
 export const DEFAULT_BUNDLE_CONFIG: BundleConfig = {
@@ -102,6 +106,10 @@ export const DEFAULT_BUNDLE_CONFIG: BundleConfig = {
   emblemScale: 100,
   emblemOffsetX: 0,
   emblemOffsetY: 0,
+  shadowEnabled: false,
+  shadowColor: "#000000",
+  shadowOpacity: 40,
+  shadowOffsetY: 8,
 };
 
 export interface Block {
@@ -237,11 +245,19 @@ export const useEditorStore = create<EditorStore>((set) => ({
   addOffer: (type, label) =>
     set((state) => {
       const id = uid(type);
+      const config: BundleConfig = { ...DEFAULT_BUNDLE_CONFIG, subProducts: DEFAULT_BUNDLE_CONFIG.subProducts.map((s) => ({ ...s })) };
+      if (type === "bundle-2") {
+        config.layout = "all-main";
+        config.subProducts[0] = { ...config.subProducts[0], visible: false };
+      }
+      if (type === "bundle-3") {
+        config.layout = "all-main";
+      }
       const newBlock: Block = {
         id,
         type,
         label,
-        config: { ...DEFAULT_BUNDLE_CONFIG },
+        config,
         headerConfig: { ...DEFAULT_HEADER_CONFIG },
       };
       return {

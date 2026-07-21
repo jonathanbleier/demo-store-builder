@@ -69,22 +69,28 @@ export default function ConfigDrawer() {
                     {/* ── Layout ── */}
                     <section className="flex flex-col gap-3 px-4 py-4">
                       <SectionLabel>Layout</SectionLabel>
-                      <div className="relative">
-                        <select
-                          value={block.config.layout}
-                          onChange={(e) =>
-                            updateBlock(block.id, { layout: e.target.value as BundleLayout })
-                          }
-                          className="w-full appearance-none rounded-lg border border-[#e4e4e7] bg-white px-3 py-2 pr-8 text-[13px] text-[#1e1b4b] outline-none focus:border-[#818cf8] focus:ring-1 focus:ring-[#818cf8]/30 cursor-pointer"
-                        >
-                          <option value="all-main">All main</option>
-                          <option value="all-sub">All sub</option>
-                          <option value="main-sub">Main + Sub</option>
-                        </select>
-                        <div className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#a3a3a3]">
-                          <ChevronDown size={13} />
+                      {block.type === "bundle-2" || block.type === "bundle-3" ? (
+                        <div className="flex h-9 w-full items-center rounded-lg border border-[#e4e4e7] bg-[#f9f9fa] px-3 text-[13px] text-[#7B7B7B]">
+                          All main
                         </div>
-                      </div>
+                      ) : (
+                        <div className="relative">
+                          <select
+                            value={block.config.layout}
+                            onChange={(e) =>
+                              updateBlock(block.id, { layout: e.target.value as BundleLayout })
+                            }
+                            className="w-full appearance-none rounded-lg border border-[#e4e4e7] bg-white px-3 py-2 pr-8 text-[13px] text-[#1e1b4b] outline-none focus:border-[#818cf8] focus:ring-1 focus:ring-[#818cf8]/30 cursor-pointer"
+                          >
+                            <option value="all-main">All main</option>
+                            <option value="all-sub">All sub</option>
+                            <option value="main-sub">Main + Sub</option>
+                          </select>
+                          <div className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#a3a3a3]">
+                            <ChevronDown size={13} />
+                          </div>
+                        </div>
+                      )}
                       <div className="flex flex-col gap-2">
                         <div className="flex items-center justify-between">
                           <p className="text-[11px] font-medium text-[#7B7B7B]">Corner radius</p>
@@ -100,6 +106,68 @@ export default function ConfigDrawer() {
                           className="w-full accent-[#818cf8]"
                         />
                       </div>
+                      <ToggleRow
+                        label="Drop shadow"
+                        checked={block.config.shadowEnabled ?? false}
+                        onChange={(v) => updateBlock(block.id, { shadowEnabled: v })}
+                      />
+                      {block.config.shadowEnabled && (
+                        <>
+                          <div>
+                            <p className="mb-2 text-[11px] font-medium text-[#7B7B7B]">Shadow color</p>
+                            <div className="flex items-center gap-3">
+                              <label
+                                className="relative h-9 w-9 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-[#e4e4e7]"
+                                style={{ backgroundColor: block.config.shadowColor ?? "#000000" }}
+                              >
+                                <input
+                                  type="color"
+                                  value={block.config.shadowColor ?? "#000000"}
+                                  onChange={(e) => updateBlock(block.id, { shadowColor: e.target.value })}
+                                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                                />
+                              </label>
+                              <input
+                                type="text"
+                                value={block.config.shadowColor ?? "#000000"}
+                                onChange={(e) => updateBlock(block.id, { shadowColor: e.target.value })}
+                                className="h-9 flex-1 rounded-lg border border-[#e4e4e7] bg-white px-3 text-[13px] text-[#1e1b4b] outline-none transition-colors focus:border-[#818cf8] focus:ring-1 focus:ring-[#818cf8]/30"
+                                placeholder="#000000"
+                              />
+                            </div>
+                          </div>
+                          <div className="flex flex-col gap-2">
+                            <div className="flex items-center justify-between">
+                              <p className="text-[11px] font-medium text-[#7B7B7B]">Shadow Y position</p>
+                              <p className="text-[11px] text-[#a3a3a3]">{block.config.shadowOffsetY ?? 8}px</p>
+                            </div>
+                            <input
+                              type="range"
+                              min={-20}
+                              max={40}
+                              step={1}
+                              value={block.config.shadowOffsetY ?? 8}
+                              onChange={(e) => updateBlock(block.id, { shadowOffsetY: Number(e.target.value) })}
+                              className="w-full accent-[#818cf8]"
+                            />
+                          </div>
+                          <div className="flex flex-col gap-2">
+                            <div className="flex items-center justify-between">
+                              <p className="text-[11px] font-medium text-[#7B7B7B]">Shadow opacity</p>
+                              <p className="text-[11px] text-[#a3a3a3]">{block.config.shadowOpacity ?? 40}%</p>
+                            </div>
+                            <input
+                              type="range"
+                              min={0}
+                              max={100}
+                              step={1}
+                              value={block.config.shadowOpacity ?? 40}
+                              onChange={(e) => updateBlock(block.id, { shadowOpacity: Number(e.target.value) })}
+                              className="w-full accent-[#818cf8]"
+                            />
+                          </div>
+                        </>
+                      )}
                     </section>
 
                     {/* ── Background ── */}
@@ -107,7 +175,7 @@ export default function ConfigDrawer() {
                       <SectionLabel>Background</SectionLabel>
                       <UploadCard
                         label="Background image"
-                        value={block.config.bgImage || DEFAULT_ASSETS.bundleBackground}
+                        value={block.config.bgImage || (block.type === "bundle-3" ? DEFAULT_ASSETS.bundle3Background : DEFAULT_ASSETS.bundleBackground)}
                         onUpload={(f) => updateBlock(block.id, { bgImage: URL.createObjectURL(f) })}
                         onRemove={() => updateBlock(block.id, { bgImage: null })}
                       />
@@ -374,8 +442,41 @@ export default function ConfigDrawer() {
                         onChange={(v) => updateBlock(block.id, { productAmountShadow: v })}
                       />
 
+                      {/* Bundle 2: 1 or 2 products mirrored the same way in each comp */}
+                      {block.type === "bundle-2" && (
+                        <>
+                          <div className="flex flex-col gap-2">
+                            <p className="text-[11px] font-medium text-[#7B7B7B]">Product 1</p>
+                            <ProductRow
+                              product={block.config.mainProduct}
+                              defaultImage={DEFAULT_MAIN_IMG}
+                              onImageChange={(img) => updateBlock(block.id, { mainProduct: { ...block.config.mainProduct, image: img } })}
+                              onAmountChange={(amt) => updateBlock(block.id, { mainProduct: { ...block.config.mainProduct, amount: amt } })}
+                              onSaleChange={(show, sale) => updateBlock(block.id, { mainProduct: { ...block.config.mainProduct, showSale: show, saleAmount: sale } })}
+                            />
+                          </div>
+                          <ToggleRow
+                            label="Product 2"
+                            checked={block.config.subProducts[0]?.visible ?? false}
+                            onChange={(v) => updateBlock(block.id, { subProducts: block.config.subProducts.map((s, idx) => idx === 0 ? { ...s, visible: v } : s) })}
+                          />
+                          {block.config.subProducts[0]?.visible && (
+                            <div className="flex flex-col gap-2">
+                              <ProductRow
+                                product={block.config.subProducts[0]}
+                                defaultImage={DEFAULT_SUB_IMGS[0]}
+                                hideSale
+                                onImageChange={(img) => updateBlock(block.id, { subProducts: block.config.subProducts.map((s, idx) => idx === 0 ? { ...s, image: img } : s) })}
+                                onAmountChange={(amt) => updateBlock(block.id, { subProducts: block.config.subProducts.map((s, idx) => idx === 0 ? { ...s, amount: amt } : s) })}
+                                onSaleChange={(show, sale) => updateBlock(block.id, { subProducts: block.config.subProducts.map((s, idx) => idx === 0 ? { ...s, showSale: show, saleAmount: sale } : s) })}
+                              />
+                            </div>
+                          )}
+                        </>
+                      )}
+
                       {/* Main + Sub: 1 main + 6 sub */}
-                      {block.config.layout === "main-sub" && (
+                      {block.type !== "bundle-2" && block.config.layout === "main-sub" && (
                         <>
                           <div className="flex flex-col gap-2">
                             <p className="text-[11px] font-medium text-[#7B7B7B]">Main product</p>
@@ -406,7 +507,7 @@ export default function ConfigDrawer() {
                       )}
 
                       {/* All main: 4 main-sized product slots */}
-                      {block.config.layout === "all-main" && (
+                      {block.type !== "bundle-2" && block.type !== "bundle-3" && block.config.layout === "all-main" && (
                         <div className="flex flex-col gap-2">
                           <p className="text-[11px] font-medium text-[#7B7B7B]">Product 1</p>
                           <ProductRow
@@ -422,6 +523,7 @@ export default function ConfigDrawer() {
                               <ProductRow
                                 product={block.config.subProducts[i]}
                                 defaultImage={DEFAULT_SUB_IMGS[i]}
+                                hideSale
                                 onImageChange={(img) => updateBlock(block.id, { subProducts: block.config.subProducts.map((s, idx) => idx === i ? { ...s, image: img } : s) })}
                                 onAmountChange={(amt) => updateBlock(block.id, { subProducts: block.config.subProducts.map((s, idx) => idx === i ? { ...s, amount: amt } : s) })}
                                 onSaleChange={(show, sale) => updateBlock(block.id, { subProducts: block.config.subProducts.map((s, idx) => idx === i ? { ...s, showSale: show, saleAmount: sale } : s) })}
@@ -429,6 +531,20 @@ export default function ConfigDrawer() {
                               />
                             </div>
                           ))}
+                        </div>
+                      )}
+
+                      {/* Bundle 3: single product, mirrored across the row */}
+                      {block.type === "bundle-3" && (
+                        <div className="flex flex-col gap-2">
+                          <p className="text-[11px] font-medium text-[#7B7B7B]">Product 1</p>
+                          <ProductRow
+                            product={block.config.mainProduct}
+                            defaultImage={DEFAULT_MAIN_IMG}
+                            onImageChange={(img) => updateBlock(block.id, { mainProduct: { ...block.config.mainProduct, image: img } })}
+                            onAmountChange={(amt) => updateBlock(block.id, { mainProduct: { ...block.config.mainProduct, amount: amt } })}
+                            onSaleChange={(show, sale) => updateBlock(block.id, { mainProduct: { ...block.config.mainProduct, showSale: show, saleAmount: sale } })}
+                          />
                         </div>
                       )}
 
@@ -441,6 +557,7 @@ export default function ConfigDrawer() {
                               key={i}
                               product={sub}
                               defaultImage={DEFAULT_SUB_IMGS[i]}
+                              hideSale
                               onImageChange={(img) => updateBlock(block.id, { subProducts: block.config.subProducts.map((s, idx) => idx === i ? { ...s, image: img } : s) })}
                               onAmountChange={(amt) => updateBlock(block.id, { subProducts: block.config.subProducts.map((s, idx) => idx === i ? { ...s, amount: amt } : s) })}
                               onSaleChange={(show, sale) => updateBlock(block.id, { subProducts: block.config.subProducts.map((s, idx) => idx === i ? { ...s, showSale: show, saleAmount: sale } : s) })}
@@ -617,9 +734,10 @@ function ProductRow({ product, defaultImage, onImageChange, onAmountChange, onSa
             className="relative h-5 w-9 shrink-0 rounded-full transition-colors duration-200 focus:outline-none"
             style={{ backgroundColor: visible ? "#818cf8" : "#e4e4e7" }}
           >
-            <span
-              className="absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-200"
-              style={{ transform: `translateX(${visible ? 17 : 2}px)` }}
+            <motion.div
+              className="absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-sm"
+              animate={{ x: visible ? 17 : 2 }}
+              transition={{ type: "spring", stiffness: 500, damping: 35 }}
             />
           </button>
         )}
@@ -635,7 +753,7 @@ function ProductRow({ product, defaultImage, onImageChange, onAmountChange, onSa
               onChange={(e) => onSaleChange(e.target.checked, product.saleAmount)}
               className="h-3.5 w-3.5 rounded border-[#e4e4e7] accent-[#818cf8]"
             />
-            <span className="text-[12px] text-[#7B7B7B]">Sale price</span>
+            <span className="text-[12px] text-[#7B7B7B]">Sale</span>
           </label>
           {product.showSale && (
             <input
