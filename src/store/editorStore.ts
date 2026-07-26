@@ -75,15 +75,15 @@ export const DEFAULT_BUNDLE_CONFIG: BundleConfig = {
   bgImage: null,
   bgColor: "#E7CF88",
   leftDecoration: null,
-  rightDecoration: null,
-  mainProduct: { image: null, amount: "200,000", showSale: false, saleAmount: "100,000", visible: true },
+  rightDecoration: "badge",
+  mainProduct: { image: null, amount: "200,000", showSale: true, saleAmount: "100,000", visible: true },
   subProducts: [
-    { image: null, amount: "200,000", showSale: false, saleAmount: "100,000", visible: true },
-    { image: null, amount: "200,000", showSale: false, saleAmount: "100,000", visible: true },
-    { image: null, amount: "200,000", showSale: false, saleAmount: "100,000", visible: true },
-    { image: null, amount: "200,000", showSale: false, saleAmount: "100,000", visible: true },
-    { image: null, amount: "200,000", showSale: false, saleAmount: "100,000", visible: true },
-    { image: null, amount: "200,000", showSale: false, saleAmount: "100,000", visible: true },
+    { image: null, amount: "200", showSale: false, saleAmount: "100,000", visible: true },
+    { image: null, amount: "200", showSale: false, saleAmount: "100,000", visible: true },
+    { image: null, amount: "200", showSale: false, saleAmount: "100,000", visible: true },
+    { image: null, amount: "200", showSale: false, saleAmount: "100,000", visible: true },
+    { image: null, amount: "200", showSale: false, saleAmount: "100,000", visible: true },
+    { image: null, amount: "200", showSale: false, saleAmount: "100,000", visible: true },
   ],
   buttonAmount: "$99.90",
   buttonOffsetX: 0,
@@ -97,16 +97,16 @@ export const DEFAULT_BUNDLE_CONFIG: BundleConfig = {
   productOffsetY: 0,
   productAmountColor: "#FFFFFF",
   productAmountShadow: true,
-  badgeScale: 100,
-  badgeOffsetX: 0,
-  badgeOffsetY: 0,
+  badgeScale: 150,
+  badgeOffsetX: 5,
+  badgeOffsetY: -10,
   ribbonScale: 100,
   ribbonOffsetX: 0,
   ribbonOffsetY: 0,
   emblemScale: 100,
   emblemOffsetX: 0,
   emblemOffsetY: 0,
-  shadowEnabled: false,
+  shadowEnabled: true,
   shadowColor: "#000000",
   shadowOpacity: 40,
   shadowOffsetY: 8,
@@ -248,10 +248,17 @@ export const useEditorStore = create<EditorStore>((set) => ({
       const config: BundleConfig = { ...DEFAULT_BUNDLE_CONFIG, subProducts: DEFAULT_BUNDLE_CONFIG.subProducts.map((s) => ({ ...s })) };
       if (type === "bundle-2") {
         config.layout = "all-main";
-        config.subProducts[0] = { ...config.subProducts[0], visible: false };
+        config.subProducts[0] = { ...config.subProducts[0], visible: true };
+        config.buttonOffsetY = -8;
+        config.productOffsetY = 2;
+        config.productImageScale = 140;
+        config.productAmountScale = 140;
       }
       if (type === "bundle-3") {
         config.layout = "all-main";
+        config.buttonOffsetY = -4;
+        config.buttonScale = 110;
+        config.productOffsetY = 9;
       }
       const newBlock: Block = {
         id,

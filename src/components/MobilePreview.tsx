@@ -914,20 +914,20 @@ function BundleRow({
               {/* Product — position/scale/color/shadow all configurable; bundle-2 can show up to 2 items per card via auto layout */}
               <div
                 className="absolute left-1/2 flex items-start justify-center gap-2"
-                style={{ top: 10 + productOffsetY, transform: `translate(calc(-50% + ${productOffsetX}px), 0)` }}
+                style={{ top: 10 + productOffsetY, width: "100%", transform: `translate(calc(-50% + ${productOffsetX}px), 0)` }}
               >
-                <div className="flex flex-col items-center gap-1">
+                <div className="flex shrink-0 flex-col items-center gap-1">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={cardSrc} alt="" className="object-contain" style={{ width: (showSecondProduct ? 44 : imgSz) * productImageScaleFactor, height: (showSecondProduct ? 44 : imgSz) * productImageScaleFactor }} />
+                  <img src={cardSrc} alt="" className="shrink-0 object-contain" style={{ width: (showSecondProduct ? 44 : imgSz) * productImageScaleFactor, height: (showSecondProduct ? 44 : imgSz) * productImageScaleFactor }} />
                   <p className="leading-none" style={{ fontFamily: offerFont, fontSize: (showSecondProduct ? 11 : count === 4 ? 8 : 16) * productAmountScaleFactor, color: productAmountColor, textShadow: amountTextShadow }}>{cardAmount}</p>
                   {cardProduct?.showSale && (
                     <p className="leading-none line-through" style={{ fontFamily: offerFont, fontSize: (showSecondProduct ? 8 : count === 4 ? 7 : 12) * productAmountScaleFactor, color: "#ff4747" }}>{cardProduct.saleAmount ?? "100,000"}</p>
                   )}
                 </div>
                 {showSecondProduct && (
-                  <div className="flex flex-col items-center gap-1">
+                  <div className="flex shrink-0 flex-col items-center gap-1">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={secondProduct?.image ?? DEFAULT_ASSETS.productSubs[0]} alt="" className="object-contain" style={{ width: 44 * productImageScaleFactor, height: 44 * productImageScaleFactor }} />
+                    <img src={secondProduct?.image ?? DEFAULT_ASSETS.productSubs[0]} alt="" className="shrink-0 object-contain" style={{ width: 44 * productImageScaleFactor, height: 44 * productImageScaleFactor }} />
                     <p className="leading-none" style={{ fontFamily: offerFont, fontSize: 11 * productAmountScaleFactor, color: productAmountColor, textShadow: amountTextShadow }}>{secondProduct?.amount ?? "200,000"}</p>
                     {secondProduct?.showSale && (
                       <p className="leading-none line-through" style={{ fontFamily: offerFont, fontSize: 8 * productAmountScaleFactor, color: "#ff4747" }}>{secondProduct?.saleAmount ?? "100,000"}</p>

@@ -240,8 +240,8 @@ function FontUploadCard({
 
   const borderColor = dragging
     ? "rgba(129,140,248,0.9)"
-    : hovered && !value ? "rgba(113,113,122,0.65)" : "rgba(113,113,122,0.4)";
-  const bg = dragging ? "#f0f0ff" : hovered && !value ? "#f9f9fb" : "#ffffff";
+    : hovered ? "rgba(113,113,122,0.65)" : "rgba(113,113,122,0.4)";
+  const bg = dragging ? "#f0f0ff" : hovered ? "#f9f9fb" : "#ffffff";
 
   return (
     <div
@@ -250,14 +250,14 @@ function FontUploadCard({
         borderColor,
         backgroundColor: bg,
         transform: dragging ? "scale(1.01)" : "scale(1)",
-        cursor: value ? "default" : "pointer",
+        cursor: "pointer",
       }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      onClick={!value ? () => inputRef.current?.click() : undefined}
+      onClick={() => inputRef.current?.click()}
     >
       <input ref={inputRef} type="file" accept=".ttf,.otf,.woff,.woff2" className="hidden" onChange={handleChange} />
 
