@@ -35,6 +35,11 @@ interface UploadCardProps {
   filename?: string;
   onUpload: (file: File) => void;
   onRemove?: () => void;
+  /** Thumbnail box size in px — defaults to a 90x50 landscape swatch. Pass a size matching
+   * the asset's real usage ratio (e.g. the phone frame's 320x680 for a background image) so
+   * the preview isn't misleadingly cropped into the wrong orientation. */
+  thumbWidth?: number;
+  thumbHeight?: number;
 }
 
 export default function UploadCard({
@@ -43,6 +48,8 @@ export default function UploadCard({
   filename,
   onUpload,
   onRemove,
+  thumbWidth = 90,
+  thumbHeight = 50,
 }: UploadCardProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [thumbHovered, setThumbHovered] = useState(false);
@@ -155,7 +162,8 @@ export default function UploadCard({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="relative h-[50px] w-[90px] shrink-0 cursor-pointer overflow-hidden rounded-md border border-[#e4e4e7]"
+            className="relative shrink-0 cursor-pointer overflow-hidden rounded-md border border-[#e4e4e7]"
+            style={{ width: thumbWidth, height: thumbHeight }}
             onMouseEnter={() => setThumbHovered(true)}
             onMouseLeave={() => setThumbHovered(false)}
             onClick={triggerInput}

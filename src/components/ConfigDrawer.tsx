@@ -10,12 +10,14 @@ import { DEFAULT_ASSETS } from "@/lib/defaults";
 
 const DRAWER_WIDTH = 350;
 
-// Default product images (fallback display when no upload)
-const DEFAULT_MAIN_IMG = DEFAULT_ASSETS.productMain;
-const DEFAULT_SUB_IMGS = DEFAULT_ASSETS.productSubs;
-
 export default function ConfigDrawer() {
-  const { headerBlock, footerBlock, items, activeBlock, activeTab, setActiveBlock, updateBlock, updateHeaderConfig } = useEditorStore();
+  const { headerBlock, footerBlock, items, activeBlock, activeTab, setActiveBlock, updateBlock, updateHeaderConfig, assetOverrides } = useEditorStore();
+
+  // Default product images (fallback display when no upload, or when an asset pack overrides them)
+  const mainImgDefault = assetOverrides.productMain || DEFAULT_ASSETS.productMain;
+  const subImgDefaults = DEFAULT_ASSETS.productSubs.map(
+    (def, i) => assetOverrides[`productSub${i + 1}` as keyof typeof assetOverrides] || def
+  );
 
   const block = activeTab === "blocks" ? findBlockAnywhere(headerBlock, footerBlock, items, activeBlock) : undefined;
   const isBundle = block?.type.startsWith("bundle");
@@ -175,7 +177,11 @@ export default function ConfigDrawer() {
                       <SectionLabel>Background</SectionLabel>
                       <UploadCard
                         label="Background image"
-                        value={block.config.bgImage || (block.type === "bundle-3" ? DEFAULT_ASSETS.bundle3Background : DEFAULT_ASSETS.bundleBackground)}
+                        value={block.config.bgImage || (
+                          block.type === "bundle-1" ? (assetOverrides.bundle1Background || DEFAULT_ASSETS.bundle1Background) :
+                          block.type === "bundle-3" ? (assetOverrides.bundle3Background || DEFAULT_ASSETS.bundle3Background) :
+                          (assetOverrides.bundle2Background || DEFAULT_ASSETS.bundle2Background)
+                        )}
                         onUpload={(f) => updateBlock(block.id, { bgImage: URL.createObjectURL(f) })}
                         onRemove={() => updateBlock(block.id, { bgImage: null })}
                       />
@@ -449,7 +455,7 @@ export default function ConfigDrawer() {
                             <p className="text-[11px] font-medium text-[#7B7B7B]">Product 1</p>
                             <ProductRow
                               product={block.config.mainProduct}
-                              defaultImage={DEFAULT_MAIN_IMG}
+                              defaultImage={mainImgDefault}
                               onImageChange={(img) => updateBlock(block.id, { mainProduct: { ...block.config.mainProduct, image: img } })}
                               onAmountChange={(amt) => updateBlock(block.id, { mainProduct: { ...block.config.mainProduct, amount: amt } })}
                               onSaleChange={(show, sale) => updateBlock(block.id, { mainProduct: { ...block.config.mainProduct, showSale: show, saleAmount: sale } })}
@@ -464,7 +470,7 @@ export default function ConfigDrawer() {
                             <div className="flex flex-col gap-2">
                               <ProductRow
                                 product={block.config.subProducts[0]}
-                                defaultImage={DEFAULT_SUB_IMGS[0]}
+                                defaultImage={subImgDefaults[0]}
                                 hideSale
                                 onImageChange={(img) => updateBlock(block.id, { subProducts: block.config.subProducts.map((s, idx) => idx === 0 ? { ...s, image: img } : s) })}
                                 onAmountChange={(amt) => updateBlock(block.id, { subProducts: block.config.subProducts.map((s, idx) => idx === 0 ? { ...s, amount: amt } : s) })}
@@ -482,7 +488,7 @@ export default function ConfigDrawer() {
                             <p className="text-[11px] font-medium text-[#7B7B7B]">Main product</p>
                             <ProductRow
                               product={block.config.mainProduct}
-                              defaultImage={DEFAULT_MAIN_IMG}
+                              defaultImage={mainImgDefault}
                               onImageChange={(img) => updateBlock(block.id, { mainProduct: { ...block.config.mainProduct, image: img } })}
                               onAmountChange={(amt) => updateBlock(block.id, { mainProduct: { ...block.config.mainProduct, amount: amt } })}
                               onSaleChange={(show, sale) => updateBlock(block.id, { mainProduct: { ...block.config.mainProduct, showSale: show, saleAmount: sale } })}
@@ -494,7 +500,7 @@ export default function ConfigDrawer() {
                               <ProductRow
                                 key={i}
                                 product={sub}
-                                defaultImage={DEFAULT_SUB_IMGS[i]}
+                                defaultImage={subImgDefaults[i]}
                                 hideSale
                                 onImageChange={(img) => updateBlock(block.id, { subProducts: block.config.subProducts.map((s, idx) => idx === i ? { ...s, image: img } : s) })}
                                 onAmountChange={(amt) => updateBlock(block.id, { subProducts: block.config.subProducts.map((s, idx) => idx === i ? { ...s, amount: amt } : s) })}
@@ -512,7 +518,7 @@ export default function ConfigDrawer() {
                           <p className="text-[11px] font-medium text-[#7B7B7B]">Product 1</p>
                           <ProductRow
                             product={block.config.mainProduct}
-                            defaultImage={DEFAULT_MAIN_IMG}
+                            defaultImage={mainImgDefault}
                             onImageChange={(img) => updateBlock(block.id, { mainProduct: { ...block.config.mainProduct, image: img } })}
                             onAmountChange={(amt) => updateBlock(block.id, { mainProduct: { ...block.config.mainProduct, amount: amt } })}
                             onSaleChange={(show, sale) => updateBlock(block.id, { mainProduct: { ...block.config.mainProduct, showSale: show, saleAmount: sale } })}
@@ -522,7 +528,7 @@ export default function ConfigDrawer() {
                               <p className="text-[11px] font-medium text-[#7B7B7B]">Product {i + 2}</p>
                               <ProductRow
                                 product={block.config.subProducts[i]}
-                                defaultImage={DEFAULT_SUB_IMGS[i]}
+                                defaultImage={subImgDefaults[i]}
                                 hideSale
                                 onImageChange={(img) => updateBlock(block.id, { subProducts: block.config.subProducts.map((s, idx) => idx === i ? { ...s, image: img } : s) })}
                                 onAmountChange={(amt) => updateBlock(block.id, { subProducts: block.config.subProducts.map((s, idx) => idx === i ? { ...s, amount: amt } : s) })}
@@ -540,7 +546,7 @@ export default function ConfigDrawer() {
                           <p className="text-[11px] font-medium text-[#7B7B7B]">Product 1</p>
                           <ProductRow
                             product={block.config.mainProduct}
-                            defaultImage={DEFAULT_MAIN_IMG}
+                            defaultImage={mainImgDefault}
                             onImageChange={(img) => updateBlock(block.id, { mainProduct: { ...block.config.mainProduct, image: img } })}
                             onAmountChange={(amt) => updateBlock(block.id, { mainProduct: { ...block.config.mainProduct, amount: amt } })}
                             onSaleChange={(show, sale) => updateBlock(block.id, { mainProduct: { ...block.config.mainProduct, showSale: show, saleAmount: sale } })}
@@ -556,7 +562,7 @@ export default function ConfigDrawer() {
                             <ProductRow
                               key={i}
                               product={sub}
-                              defaultImage={DEFAULT_SUB_IMGS[i]}
+                              defaultImage={subImgDefaults[i]}
                               hideSale
                               onImageChange={(img) => updateBlock(block.id, { subProducts: block.config.subProducts.map((s, idx) => idx === i ? { ...s, image: img } : s) })}
                               onAmountChange={(amt) => updateBlock(block.id, { subProducts: block.config.subProducts.map((s, idx) => idx === i ? { ...s, amount: amt } : s) })}
@@ -589,6 +595,8 @@ export default function ConfigDrawer() {
 function HeaderSettings({ block, onChange }: { block: Block; onChange: (cfg: Partial<HeaderConfig>) => void }) {
   const cfg = block.headerConfig;
   const balanceInputRef = useRef<HTMLInputElement>(null);
+  const assetOverrides = useEditorStore((s) => s.assetOverrides);
+  const balanceIconDefault = assetOverrides.balanceIcon || DEFAULT_ASSETS.balanceIcon;
 
   return (
     <>
@@ -624,7 +632,7 @@ function HeaderSettings({ block, onChange }: { block: Block; onChange: (cfg: Par
               onClick={() => balanceInputRef.current?.click()}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={cfg.balanceImage ?? DEFAULT_ASSETS.balanceIcon} alt="" className="h-full w-full object-contain p-0.5" />
+              <img src={cfg.balanceImage ?? balanceIconDefault} alt="" className="h-full w-full object-contain p-0.5" />
               <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/30">
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="none" className="opacity-0 transition-opacity group-hover:opacity-100">
                   <path d="M8.5 1.5a1.414 1.414 0 0 1 2 2L3.5 10.5l-3 .5.5-3 7.5-6.5Z" stroke="white" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />

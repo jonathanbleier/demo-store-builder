@@ -28,7 +28,7 @@ function hexToRgba(hex: string, opacityPercent: number): string {
 }
 
 export default function MobilePreview() {
-  const { brandKit, headerBlock, footerBlock, items } = useEditorStore();
+  const { brandKit, assetOverrides, headerBlock, footerBlock, items } = useEditorStore();
   const blocks: Block[] = [
     headerBlock,
     ...items.flatMap((item) =>
@@ -47,6 +47,14 @@ export default function MobilePreview() {
     rightRibbon: brandKit.rightRibbon || DEFAULT_ASSETS.rightRibbon,
     profileImage: brandKit.profileImage || DEFAULT_ASSETS.profileImage,
     font: brandKit.font || DEFAULT_ASSETS.font,
+    balanceIcon: assetOverrides.balanceIcon || DEFAULT_ASSETS.balanceIcon,
+    bundle1Background: assetOverrides.bundle1Background || DEFAULT_ASSETS.bundle1Background,
+    bundle2Background: assetOverrides.bundle2Background || DEFAULT_ASSETS.bundle2Background,
+    bundle3Background: assetOverrides.bundle3Background || DEFAULT_ASSETS.bundle3Background,
+    productMain: assetOverrides.productMain || DEFAULT_ASSETS.productMain,
+    productSubs: DEFAULT_ASSETS.productSubs.map(
+      (def, i) => assetOverrides[`productSub${i + 1}` as keyof typeof assetOverrides] || def
+    ),
   };
 
   useEffect(() => {
@@ -80,6 +88,12 @@ interface ResolvedAssets {
   rightRibbon: string;
   profileImage: string;
   font: string | null;
+  balanceIcon: string;
+  bundle1Background: string;
+  bundle2Background: string;
+  bundle3Background: string;
+  productMain: string;
+  productSubs: string[];
 }
 
 /* ─── Blocks preview screen ─── */
@@ -178,7 +192,7 @@ function BlocksScreen({
                         <div className="flex items-center gap-[4px]">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
-                            src={headerConfig?.balanceImage ?? DEFAULT_ASSETS.balanceIcon}
+                            src={headerConfig?.balanceImage ?? resolvedAssets.balanceIcon}
                             alt=""
                             style={{ width: 18, height: 17, objectFit: "contain" }}
                           />
@@ -231,6 +245,7 @@ function BlocksScreen({
                     priceButton={priceButtonSrc}
                     offerFont={offerFont}
                     badge={resolvedAssets.badge}
+                      resolvedAssets={resolvedAssets}
                     emblem={resolvedAssets.emblem}
                     rightRibbon={rightRibbonSrc}
                   />
@@ -283,6 +298,7 @@ function BlocksScreen({
                       mainProduct={b.config.mainProduct}
                       subProducts={b.config.subProducts}
                       badge={resolvedAssets.badge}
+                      resolvedAssets={resolvedAssets}
                       emblem={resolvedAssets.emblem}
                       rightRibbon={rightRibbonSrc}
                       shadowEnabled={b.config.shadowEnabled}
@@ -325,6 +341,7 @@ function BlocksScreen({
                       mainProduct={b.config.mainProduct}
                       secondProduct={b.config.subProducts[0]}
                       badge={resolvedAssets.badge}
+                      resolvedAssets={resolvedAssets}
                       emblem={resolvedAssets.emblem}
                       rightRibbon={rightRibbonSrc}
                       leftDecoration={b.config.leftDecoration}
@@ -359,6 +376,7 @@ function BlocksScreen({
                       offerFont={offerFont}
                       mainProduct={b.config.mainProduct}
                       badge={resolvedAssets.badge}
+                      resolvedAssets={resolvedAssets}
                       emblem={resolvedAssets.emblem}
                       rightRibbon={rightRibbonSrc}
                       leftDecoration={b.config.leftDecoration}
@@ -389,6 +407,7 @@ function BlocksScreen({
                       offerFont={offerFont}
                       mainProduct={b.config.mainProduct}
                       badge={resolvedAssets.badge}
+                      resolvedAssets={resolvedAssets}
                       emblem={resolvedAssets.emblem}
                       rightRibbon={rightRibbonSrc}
                       leftDecoration={b.config.leftDecoration}
@@ -480,6 +499,7 @@ interface BundleCardProps {
   shadowColor?: string;
   shadowOpacity?: number;
   shadowOffsetY?: number;
+  resolvedAssets: ResolvedAssets;
 }
 
 function BundleCard({
@@ -521,9 +541,10 @@ function BundleCard({
   badge,
   emblem,
   rightRibbon,
+  resolvedAssets,
 }: BundleCardProps) {
   const priceBtnSrc = priceButton ?? BUNDLE_PRICE_BTN;
-  const mainSrc = mainProduct?.image ?? DEFAULT_ASSETS.productMain;
+  const mainSrc = mainProduct?.image ?? resolvedAssets.productMain;
   const mainAmount = mainProduct?.amount ?? "200,000";
 
   // Track the price button image's natural aspect ratio and its box width so the
@@ -560,7 +581,7 @@ function BundleCard({
   const renderedImgWidth = imgAspect ? Math.min(boxWidth, BUTTON_HEIGHT * imgAspect) : boxWidth;
   const imgLeft = (boxWidth - renderedImgWidth) / 2;
 
-  const subItems = DEFAULT_ASSETS.productSubs
+  const subItems = resolvedAssets.productSubs
     .map((fallback, i) => ({
       src: subProducts?.[i]?.image ?? fallback,
       amount: subProducts?.[i]?.amount ?? "200,000",
@@ -573,7 +594,7 @@ function BundleCard({
   // row, not backfill from Product 5/6, which are never exposed in that layout's panel.
   const allMainSubItems = [0, 1, 2]
     .map((i) => ({
-      src: subProducts?.[i]?.image ?? DEFAULT_ASSETS.productSubs[i],
+      src: subProducts?.[i]?.image ?? resolvedAssets.productSubs[i],
       amount: subProducts?.[i]?.amount ?? "200,000",
       showSale: subProducts?.[i]?.showSale ?? false,
       saleAmount: subProducts?.[i]?.saleAmount ?? "100,000",
@@ -595,7 +616,7 @@ function BundleCard({
       {/* Single background — full rounded rect, extends behind button */}
       <AnimatePresence mode="sync">
         <motion.div
-          key={bgImage ?? DEFAULT_ASSETS.bundleBackground}
+          key={bgImage ?? resolvedAssets.bundle1Background}
           className="absolute inset-0 overflow-hidden"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -604,7 +625,7 @@ function BundleCard({
           style={{ backgroundColor: bgColor, borderRadius: cornerRadius }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={bgImage ?? DEFAULT_ASSETS.bundleBackground} alt="" className="h-full w-full object-cover" />
+          <img src={bgImage ?? resolvedAssets.bundle1Background} alt="" className="h-full w-full object-cover" />
         </motion.div>
       </AnimatePresence>
 
@@ -822,6 +843,7 @@ function BundleRow({
   shadowColor = "#000000",
   shadowOpacity = 40,
   shadowOffsetY = 8,
+  resolvedAssets,
 }: {
   count: 2 | 3 | 4;
   bgImage?: string | null;
@@ -861,9 +883,10 @@ function BundleRow({
   shadowColor?: string;
   shadowOpacity?: number;
   shadowOffsetY?: number;
+  resolvedAssets: ResolvedAssets;
 }) {
   const cards = Array.from({ length: count });
-  const mainSrc = mainProduct?.image ?? DEFAULT_ASSETS.productMain;
+  const mainSrc = mainProduct?.image ?? resolvedAssets.productMain;
   const mainAmount = mainProduct?.amount ?? "200,000";
   const showSecondProduct = count === 2 && (secondProduct?.visible ?? false);
   // "2 in a row" is locked to a 1:1 square frame, independent of the 3/4-in-a-row sizing below.
@@ -904,7 +927,7 @@ function BundleRow({
               <div className="absolute inset-0 overflow-hidden" style={{ backgroundColor: bgColor, borderRadius: cornerRadius }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={bgImage ?? (count === 2 ? DEFAULT_ASSETS.bundleBackground : count === 3 ? DEFAULT_ASSETS.bundle3Background : DEFAULT_ASSETS.bundleBackground)}
+                  src={bgImage ?? (count === 3 ? resolvedAssets.bundle3Background : resolvedAssets.bundle2Background)}
                   alt=""
                   className="h-full w-full"
                   style={{ objectFit: "fill", objectPosition: "center" }}
@@ -927,7 +950,7 @@ function BundleRow({
                 {showSecondProduct && (
                   <div className="flex shrink-0 flex-col items-center gap-1">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={secondProduct?.image ?? DEFAULT_ASSETS.productSubs[0]} alt="" className="shrink-0 object-contain" style={{ width: 44 * productImageScaleFactor, height: 44 * productImageScaleFactor }} />
+                    <img src={secondProduct?.image ?? resolvedAssets.productSubs[0]} alt="" className="shrink-0 object-contain" style={{ width: 44 * productImageScaleFactor, height: 44 * productImageScaleFactor }} />
                     <p className="leading-none" style={{ fontFamily: offerFont, fontSize: 11 * productAmountScaleFactor, color: productAmountColor, textShadow: amountTextShadow }}>{secondProduct?.amount ?? "200,000"}</p>
                     {secondProduct?.showSale && (
                       <p className="leading-none line-through" style={{ fontFamily: offerFont, fontSize: 8 * productAmountScaleFactor, color: "#ff4747" }}>{secondProduct?.saleAmount ?? "100,000"}</p>

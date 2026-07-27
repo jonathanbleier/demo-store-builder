@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { CirclePlus } from "lucide-react";
 import UploadCard from "./UploadCard";
+import AssetPackTab from "./AssetPackTab";
 import BlocksTab from "./BlocksTab";
 import Tooltip from "./Tooltip";
 import AddOfferModal from "./AddOfferModal";
@@ -13,7 +14,7 @@ import { DEFAULT_ASSETS } from "@/lib/defaults";
 const APPCHARGE_LOGO = "/appcharge.svg";
 
 export default function Sidebar() {
-  const { activeTab, setActiveTab, brandKit, uploadAsset, addOffer } = useEditorStore();
+  const { activeTab, setActiveTab, brandKit, uploadAsset, applyAssetPack, resetAssetPack, addOffer } = useEditorStore();
   const addBtnRef = useRef<HTMLButtonElement>(null);
   const [modalOpen, setModalOpen] = useState(false);
 
@@ -82,6 +83,23 @@ export default function Sidebar() {
                 </svg>
               </button>
             </Tooltip>
+
+            <Tooltip content="Asset Pack" side="bottom">
+              <button
+                onClick={() => setActiveTab("asset-pack")}
+                className={`flex h-9 w-9 items-center justify-center rounded-md border-[0.5px] transition-colors duration-150 ${
+                  activeTab === "asset-pack"
+                    ? "border-[#e4e4e7] bg-[#f4f4f5] text-[#1e1b4b]"
+                    : "border-[#e4e4e7] bg-white text-[#7B7B7B] hover:bg-[#f9f9fa]"
+                }`}
+                aria-label="Asset Pack"
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h4A1.5 1.5 0 0 1 9 4.5v4A1.5 1.5 0 0 1 7.5 10h-4A1.5 1.5 0 0 1 2 8.5v-4Z" stroke="currentColor" strokeWidth="1.4" />
+                  <path d="M7 7.5A1.5 1.5 0 0 1 8.5 6h4A1.5 1.5 0 0 1 14 7.5v4a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 7 11.5v-4Z" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeWidth="1.4" />
+                </svg>
+              </button>
+            </Tooltip>
           </div>
         </div>
 
@@ -107,7 +125,7 @@ export default function Sidebar() {
           ) : (
             <div className="flex flex-col gap-[2px]">
               <p className="text-[14px] font-normal leading-5 text-[#404040]">
-                Brand Kit
+                {activeTab === "brand-kit" ? "Brand Kit" : "Asset Pack"}
               </p>
               <p className="text-sm text-[#71717a]">Version 01</p>
             </div>
@@ -119,8 +137,10 @@ export default function Sidebar() {
       <div className="panel-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto pl-7 pb-6">
         {activeTab === "blocks" ? (
           <BlocksTab />
-        ) : (
+        ) : activeTab === "brand-kit" ? (
           <BrandKitTab assets={brandKit} onUpload={uploadAsset} />
+        ) : (
+          <AssetPackTab onApply={applyAssetPack} onReset={resetAssetPack} />
         )}
       </div>
 
@@ -151,6 +171,8 @@ function BrandKitTab({
           value={assets.backgroundImage || DEFAULT_ASSETS.background}
           onUpload={(f) => onUpload("backgroundImage", f)}
           onRemove={() => onUpload("backgroundImage", null)}
+          thumbWidth={24}
+          thumbHeight={50}
         />
         <UploadCard
           label="Logo"

@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-export type ActiveTab = "blocks" | "brand-kit";
+export type ActiveTab = "blocks" | "brand-kit" | "asset-pack";
 export type BlockType = "header" | "footer" | "bundle-1" | "bundle-2" | "bundle-3" | "bundle-4";
 export type BundleLayout = "all-main" | "all-sub" | "main-sub";
 
@@ -106,7 +106,7 @@ export const DEFAULT_BUNDLE_CONFIG: BundleConfig = {
   emblemScale: 100,
   emblemOffsetX: 0,
   emblemOffsetY: 0,
-  shadowEnabled: true,
+  shadowEnabled: false,
   shadowColor: "#000000",
   shadowOpacity: 40,
   shadowOffsetY: 8,
@@ -143,6 +143,36 @@ export interface BrandKit {
   font: string | null;
 }
 
+// Default fallback assets that aren't part of BrandKit (per-bundle/product art, balance icon).
+// An asset pack can override these too, replacing the shipped defaults everywhere they're used.
+export interface AssetOverrides {
+  balanceIcon: string | null;
+  bundle1Background: string | null;
+  bundle2Background: string | null;
+  bundle3Background: string | null;
+  productMain: string | null;
+  productSub1: string | null;
+  productSub2: string | null;
+  productSub3: string | null;
+  productSub4: string | null;
+  productSub5: string | null;
+  productSub6: string | null;
+}
+
+export const DEFAULT_ASSET_OVERRIDES: AssetOverrides = {
+  balanceIcon: null,
+  bundle1Background: null,
+  bundle2Background: null,
+  bundle3Background: null,
+  productMain: null,
+  productSub1: null,
+  productSub2: null,
+  productSub3: null,
+  productSub4: null,
+  productSub5: null,
+  productSub6: null,
+};
+
 interface EditorStore {
   activeTab: ActiveTab;
   activeBlock: string;
@@ -150,6 +180,7 @@ interface EditorStore {
   footerBlock: Block;
   items: RootItem[];
   brandKit: BrandKit;
+  assetOverrides: AssetOverrides;
 
   setActiveTab: (tab: ActiveTab) => void;
   setActiveBlock: (id: string) => void;
@@ -170,7 +201,17 @@ interface EditorStore {
   removeSection: (sectionId: string) => void;
   toggleSectionCollapse: (sectionId: string) => void;
   uploadAsset: (key: keyof BrandKit, file: File | null) => void;
+  applyAssetPack: (assets: AssetPackTarget[]) => void;
+  resetAssetPack: (keys: AssetPackKeyRef[]) => void;
 }
+
+export type AssetPackTarget =
+  | { target: "brandKit"; key: keyof BrandKit; file: File }
+  | { target: "assetOverrides"; key: keyof AssetOverrides; file: File };
+
+export type AssetPackKeyRef =
+  | { target: "brandKit"; key: keyof BrandKit }
+  | { target: "assetOverrides"; key: keyof AssetOverrides };
 
 let _idSeq = 0;
 function uid(prefix: string) { return `${prefix}-${Date.now()}-${++_idSeq}`; }
@@ -238,6 +279,7 @@ export const useEditorStore = create<EditorStore>((set) => ({
     profileImage: null,
     font: null,
   },
+  assetOverrides: { ...DEFAULT_ASSET_OVERRIDES },
 
   setActiveTab: (tab) => set({ activeTab: tab }),
   setActiveBlock: (id) => set({ activeBlock: id }),
@@ -565,4 +607,39 @@ export const useEditorStore = create<EditorStore>((set) => ({
         [key]: file ? URL.createObjectURL(file) : null,
       },
     })),
+
+  applyAssetPack: (assets) =>
+    set((state) => {
+      const brandKitUpdates: Partial<BrandKit> = {};
+      const overrideUpdates: Partial<AssetOverrides> = {};
+      for (const asset of assets) {
+        const url = URL.createObjectURL(asset.file);
+        if (asset.target === "brandKit") {
+          brandKitUpdates[asset.key] = url;
+        } else {
+          overrideUpdates[asset.key] = url;
+        }
+      }
+      return {
+        brandKit: { ...state.brandKit, ...brandKitUpdates },
+        assetOverrides: { ...state.assetOverrides, ...overrideUpdates },
+      };
+    }),
+
+  resetAssetPack: (keys) =>
+    set((state) => {
+      const brandKitUpdates: Partial<BrandKit> = {};
+      const overrideUpdates: Partial<AssetOverrides> = {};
+      for (const k of keys) {
+        if (k.target === "brandKit") {
+          brandKitUpdates[k.key] = null;
+        } else {
+          overrideUpdates[k.key] = null;
+        }
+      }
+      return {
+        brandKit: { ...state.brandKit, ...brandKitUpdates },
+        assetOverrides: { ...state.assetOverrides, ...overrideUpdates },
+      };
+    }),
 }));

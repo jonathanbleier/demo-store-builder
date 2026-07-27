@@ -9,7 +9,8 @@ export const DEFAULT_ASSETS = {
   profileImage: "/defaults/Profile.png",
   balanceIcon:  "/defaults/BalanceIcon.png",
   font:         "/defaults/StoreOfferFont.ttf",
-  bundleBackground: "/defaults/BundleBackground.png",
+  bundle1Background: "/defaults/BundleBackground.png",
+  bundle2Background: "/defaults/BundleBackground.png",
   bundle3Background: "/defaults/Bundle3Background.png",
   productMain:  "/defaults/ProductMain.png",
   productSubs: [
