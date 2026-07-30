@@ -203,6 +203,7 @@ interface EditorStore {
   uploadAsset: (key: keyof BrandKit, file: File | null) => void;
   applyAssetPack: (assets: AssetPackTarget[]) => void;
   resetAssetPack: (keys: AssetPackKeyRef[]) => void;
+  resetToDefaults: () => void;
 }
 
 export type AssetPackTarget =
@@ -263,23 +264,31 @@ const DEFAULT_FOOTER_BLOCK: Block = {
   headerConfig: { ...DEFAULT_HEADER_CONFIG },
 };
 
+// Fresh copies each call — resetToDefaults reuses this, and object fields (brandKit,
+// headerBlock, etc.) must not be shared/mutated across resets.
+function createInitialState() {
+  return {
+    activeTab: "blocks" as ActiveTab,
+    activeBlock: "",
+    headerBlock: { ...DEFAULT_HEADER_BLOCK },
+    footerBlock: { ...DEFAULT_FOOTER_BLOCK },
+    items: [] as RootItem[],
+    brandKit: {
+      logo: null,
+      backgroundImage: null,
+      buttonImage: null,
+      badge: null,
+      emblem: null,
+      rightRibbon: null,
+      profileImage: null,
+      font: null,
+    } as BrandKit,
+    assetOverrides: { ...DEFAULT_ASSET_OVERRIDES },
+  };
+}
+
 export const useEditorStore = create<EditorStore>((set) => ({
-  activeTab: "blocks",
-  activeBlock: "",
-  headerBlock: { ...DEFAULT_HEADER_BLOCK },
-  footerBlock: { ...DEFAULT_FOOTER_BLOCK },
-  items: [],
-  brandKit: {
-    logo: null,
-    backgroundImage: null,
-    buttonImage: null,
-    badge: null,
-    emblem: null,
-    rightRibbon: null,
-    profileImage: null,
-    font: null,
-  },
-  assetOverrides: { ...DEFAULT_ASSET_OVERRIDES },
+  ...createInitialState(),
 
   setActiveTab: (tab) => set({ activeTab: tab }),
   setActiveBlock: (id) => set({ activeBlock: id }),
@@ -642,4 +651,6 @@ export const useEditorStore = create<EditorStore>((set) => ({
         assetOverrides: { ...state.assetOverrides, ...overrideUpdates },
       };
     }),
+
+  resetToDefaults: () => set(createInitialState()),
 }));

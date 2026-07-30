@@ -1,12 +1,13 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { CirclePlus } from "lucide-react";
+import { CirclePlus, RotateCcw } from "lucide-react";
 import UploadCard from "./UploadCard";
 import AssetPackTab from "./AssetPackTab";
 import BlocksTab from "./BlocksTab";
 import Tooltip from "./Tooltip";
 import AddOfferModal from "./AddOfferModal";
+import CutterModal from "./CutterModal";
 import { useEditorStore } from "@/store/editorStore";
 import type { BrandKit, BlockType } from "@/store/editorStore";
 import { DEFAULT_ASSETS } from "@/lib/defaults";
@@ -14,9 +15,33 @@ import { DEFAULT_ASSETS } from "@/lib/defaults";
 const APPCHARGE_LOGO = "/appcharge.svg";
 
 export default function Sidebar() {
-  const { activeTab, setActiveTab, brandKit, uploadAsset, applyAssetPack, resetAssetPack, addOffer } = useEditorStore();
+  const { activeTab, setActiveTab, brandKit, uploadAsset, applyAssetPack, resetAssetPack, addOffer, resetToDefaults } = useEditorStore();
   const addBtnRef = useRef<HTMLButtonElement>(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [cutterOpen, setCutterOpen] = useState(false);
+  // Bumped on every reset and used as a `key` below — forces the tab content (and any
+  // local component state nested in it: upload widgets, font picker, etc.) to fully
+  // remount instead of just re-rendering with reset store values, so nothing stale lingers.
+  const [resetKey, setResetKey] = useState(0);
+  // Arm-then-confirm on the button itself instead of window.confirm() — native dialogs
+  // get silently suppressed by Chrome after repeated use ("prevent this page from
+  // creating additional dialogs"), which made Reset look like a no-op.
+  const [confirmingReset, setConfirmingReset] = useState(false);
+  const confirmTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function handleResetClick() {
+    if (!confirmingReset) {
+      setConfirmingReset(true);
+      confirmTimeoutRef.current = setTimeout(() => setConfirmingReset(false), 3000);
+      return;
+    }
+    if (confirmTimeoutRef.current) clearTimeout(confirmTimeoutRef.current);
+    setConfirmingReset(false);
+    resetToDefaults();
+    setModalOpen(false);
+    setCutterOpen(false);
+    setResetKey((k) => k + 1);
+  }
 
   return (
     <aside className="flex h-full flex-col overflow-hidden bg-[#F7F7F7]">
@@ -100,6 +125,34 @@ export default function Sidebar() {
                 </svg>
               </button>
             </Tooltip>
+
+            <Tooltip content="Cutter" side="bottom">
+              <button
+                onClick={() => setCutterOpen(true)}
+                className="flex h-9 w-9 items-center justify-center rounded-md border-[0.5px] border-[#e4e4e7] bg-white text-[#7B7B7B] transition-colors duration-150 hover:bg-[#f9f9fa]"
+                aria-label="Cutter"
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <circle cx="4" cy="4" r="1.75" stroke="currentColor" strokeWidth="1.4" />
+                  <circle cx="4" cy="12" r="1.75" stroke="currentColor" strokeWidth="1.4" />
+                  <path d="M5.3 5.1 13 12M13 4l-7.7 6.9" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+                </svg>
+              </button>
+            </Tooltip>
+
+            <Tooltip content={confirmingReset ? "Click again to confirm" : "Reset to defaults"} side="bottom">
+              <button
+                onClick={handleResetClick}
+                onBlur={() => setConfirmingReset(false)}
+                className={`flex h-9 items-center justify-center gap-1.5 rounded-md px-2.5 text-white transition-colors duration-150 ${
+                  confirmingReset ? "bg-[#ef4444] hover:bg-[#dc2626]" : "bg-[#818cf8] hover:bg-[#6f7ce8]"
+                }`}
+                aria-label="Reset to defaults"
+              >
+                <RotateCcw size={15} />
+                {confirmingReset && <span className="whitespace-nowrap text-[12px] font-medium">Sure?</span>}
+              </button>
+            </Tooltip>
           </div>
         </div>
 
@@ -136,11 +189,11 @@ export default function Sidebar() {
       {/* ── Scrollable zone ── */}
       <div className="panel-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto pl-7 pb-6">
         {activeTab === "blocks" ? (
-          <BlocksTab />
+          <BlocksTab key={resetKey} />
         ) : activeTab === "brand-kit" ? (
-          <BrandKitTab assets={brandKit} onUpload={uploadAsset} />
+          <BrandKitTab key={resetKey} assets={brandKit} onUpload={uploadAsset} />
         ) : (
-          <AssetPackTab onApply={applyAssetPack} onReset={resetAssetPack} />
+          <AssetPackTab key={resetKey} onApply={applyAssetPack} onReset={resetAssetPack} />
         )}
       </div>
 
@@ -151,6 +204,9 @@ export default function Sidebar() {
         onAdd={(type: BlockType, label: string) => addOffer(type, label)}
         anchorEl={addBtnRef.current}
       />
+
+      {/* Screenshot Cutter Modal */}
+      <CutterModal key={resetKey} open={cutterOpen} onClose={() => setCutterOpen(false)} />
     </aside>
   );
 }
