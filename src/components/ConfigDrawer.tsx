@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ChevronDown } from "lucide-react";
 import UploadCard from "./UploadCard";
+import ColorPicker from "./ColorPicker";
 import { useEditorStore, findBlockAnywhere } from "@/store/editorStore";
 import type { BundleLayout, ProductItem, Block, HeaderConfig } from "@/store/editorStore";
 import { DEFAULT_ASSETS } from "@/lib/defaults";
@@ -117,26 +118,12 @@ export default function ConfigDrawer() {
                         <>
                           <div>
                             <p className="mb-2 text-[11px] font-medium text-[#7B7B7B]">Shadow color</p>
-                            <div className="flex items-center gap-3">
-                              <label
-                                className="relative h-9 w-9 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-[#e4e4e7]"
-                                style={{ backgroundColor: block.config.shadowColor ?? "#000000" }}
-                              >
-                                <input
-                                  type="color"
-                                  value={block.config.shadowColor ?? "#000000"}
-                                  onChange={(e) => updateBlock(block.id, { shadowColor: e.target.value })}
-                                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                                />
-                              </label>
-                              <input
-                                type="text"
-                                value={block.config.shadowColor ?? "#000000"}
-                                onChange={(e) => updateBlock(block.id, { shadowColor: e.target.value })}
-                                className="h-9 flex-1 rounded-lg border border-[#e4e4e7] bg-white px-3 text-[13px] text-[#1e1b4b] outline-none transition-colors focus:border-[#818cf8] focus:ring-1 focus:ring-[#818cf8]/30"
-                                placeholder="#000000"
-                              />
-                            </div>
+                            <ColorPicker
+                              value={block.config.shadowColor ?? "#000000"}
+                              onChange={(v) => updateBlock(block.id, { shadowColor: v })}
+                              allowGradient={false}
+                              placeholder="#000000"
+                            />
                           </div>
                           <div className="flex flex-col gap-2">
                             <div className="flex items-center justify-between">
@@ -177,36 +164,30 @@ export default function ConfigDrawer() {
                       <SectionLabel>Background</SectionLabel>
                       <UploadCard
                         label="Background image"
-                        value={block.config.bgImage || (
+                        value={block.config.hideBgImage ? null : (block.config.bgImage || (
                           block.type === "bundle-1" ? (assetOverrides.bundle1Background || DEFAULT_ASSETS.bundle1Background) :
                           block.type === "bundle-3" ? (assetOverrides.bundle3Background || DEFAULT_ASSETS.bundle3Background) :
                           (assetOverrides.bundle2Background || DEFAULT_ASSETS.bundle2Background)
-                        )}
-                        onUpload={(f) => updateBlock(block.id, { bgImage: URL.createObjectURL(f) })}
-                        onRemove={() => updateBlock(block.id, { bgImage: null })}
+                        ))}
+                        onUpload={(f) => updateBlock(block.id, { bgImage: URL.createObjectURL(f), hideBgImage: false })}
+                        onRemove={() => updateBlock(block.id, { hideBgImage: true })}
                       />
+                      {block.config.hideBgImage && (
+                        <button
+                          type="button"
+                          onClick={() => updateBlock(block.id, { hideBgImage: false })}
+                          className="self-start text-[11px] font-medium text-[#818cf8] hover:text-[#6f7ce8]"
+                        >
+                          Restore default image
+                        </button>
+                      )}
                       <div>
                         <p className="mb-2 text-[11px] font-medium text-[#7B7B7B]">Color</p>
-                        <div className="flex items-center gap-3">
-                          <label
-                            className="relative h-9 w-9 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-[#e4e4e7]"
-                            style={{ backgroundColor: block.config.bgColor }}
-                          >
-                            <input
-                              type="color"
-                              value={block.config.bgColor}
-                              onChange={(e) => updateBlock(block.id, { bgColor: e.target.value })}
-                              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                            />
-                          </label>
-                          <input
-                            type="text"
-                            value={block.config.bgColor}
-                            onChange={(e) => updateBlock(block.id, { bgColor: e.target.value })}
-                            className="h-9 flex-1 rounded-lg border border-[#e4e4e7] bg-white px-3 text-[13px] text-[#1e1b4b] outline-none transition-colors focus:border-[#818cf8] focus:ring-1 focus:ring-[#818cf8]/30"
-                            placeholder="#E7CF88"
-                          />
-                        </div>
+                        <ColorPicker
+                          value={block.config.bgColor}
+                          onChange={(v) => updateBlock(block.id, { bgColor: v })}
+                          placeholder="#E7CF88"
+                        />
                       </div>
                     </section>
 
@@ -332,26 +313,12 @@ export default function ConfigDrawer() {
                       </div>
                       <div>
                         <p className="mb-2 text-[11px] font-medium text-[#7B7B7B]">Price color</p>
-                        <div className="flex items-center gap-3">
-                          <label
-                            className="relative h-9 w-9 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-[#e4e4e7]"
-                            style={{ backgroundColor: block.config.buttonAmountColor ?? "#FFFFFF" }}
-                          >
-                            <input
-                              type="color"
-                              value={block.config.buttonAmountColor ?? "#FFFFFF"}
-                              onChange={(e) => updateBlock(block.id, { buttonAmountColor: e.target.value })}
-                              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                            />
-                          </label>
-                          <input
-                            type="text"
-                            value={block.config.buttonAmountColor ?? "#FFFFFF"}
-                            onChange={(e) => updateBlock(block.id, { buttonAmountColor: e.target.value })}
-                            className="h-9 flex-1 rounded-lg border border-[#e4e4e7] bg-white px-3 text-[13px] text-[#1e1b4b] outline-none transition-colors focus:border-[#818cf8] focus:ring-1 focus:ring-[#818cf8]/30"
-                            placeholder="#FFFFFF"
-                          />
-                        </div>
+                        <ColorPicker
+                          value={block.config.buttonAmountColor ?? "#FFFFFF"}
+                          onChange={(v) => updateBlock(block.id, { buttonAmountColor: v })}
+                          allowGradient={false}
+                          placeholder="#FFFFFF"
+                        />
                       </div>
                     </section>
 
@@ -421,26 +388,12 @@ export default function ConfigDrawer() {
                       </div>
                       <div>
                         <p className="mb-2 text-[11px] font-medium text-[#7B7B7B]">Amount color</p>
-                        <div className="flex items-center gap-3">
-                          <label
-                            className="relative h-9 w-9 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-[#e4e4e7]"
-                            style={{ backgroundColor: block.config.productAmountColor ?? "#FFFFFF" }}
-                          >
-                            <input
-                              type="color"
-                              value={block.config.productAmountColor ?? "#FFFFFF"}
-                              onChange={(e) => updateBlock(block.id, { productAmountColor: e.target.value })}
-                              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                            />
-                          </label>
-                          <input
-                            type="text"
-                            value={block.config.productAmountColor ?? "#FFFFFF"}
-                            onChange={(e) => updateBlock(block.id, { productAmountColor: e.target.value })}
-                            className="h-9 flex-1 rounded-lg border border-[#e4e4e7] bg-white px-3 text-[13px] text-[#1e1b4b] outline-none transition-colors focus:border-[#818cf8] focus:ring-1 focus:ring-[#818cf8]/30"
-                            placeholder="#FFFFFF"
-                          />
-                        </div>
+                        <ColorPicker
+                          value={block.config.productAmountColor ?? "#FFFFFF"}
+                          onChange={(v) => updateBlock(block.id, { productAmountColor: v })}
+                          allowGradient={false}
+                          placeholder="#FFFFFF"
+                        />
                       </div>
                       <ToggleRow
                         label="Amount shadow"

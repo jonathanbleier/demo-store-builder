@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef } from "react";
+import { forwardRef, useCallback, useRef } from "react";
 
 export interface Rect {
   x: number;
@@ -15,7 +15,7 @@ function clamp(v: number, min: number, max: number) {
   return Math.min(max, Math.max(min, v));
 }
 
-type DragMode = "move" | "nw" | "ne" | "sw" | "se";
+type DragMode = "move" | "nw" | "ne" | "sw" | "se" | "n" | "s" | "e" | "w";
 
 interface DragState {
   mode: DragMode;
@@ -26,15 +26,7 @@ interface DragState {
   containerH: number;
 }
 
-export default function CropBox({
-  rect,
-  onChange,
-  selected,
-  label,
-  onSelect,
-  containerRef,
-  color = "#818cf8",
-}: {
+interface CropBoxProps {
   rect: Rect;
   onChange: (rect: Rect) => void;
   selected: boolean;
@@ -42,7 +34,13 @@ export default function CropBox({
   onSelect: () => void;
   containerRef: React.RefObject<HTMLDivElement | null>;
   color?: string;
-}) {
+  children?: React.ReactNode;
+}
+
+const CropBox = forwardRef<HTMLDivElement, CropBoxProps>(function CropBox(
+  { rect, onChange, selected, label, onSelect, containerRef, color = "#818cf8", children },
+  ref
+) {
   const dragState = useRef<DragState | null>(null);
 
   const handlePointerMove = useCallback(
@@ -80,6 +78,18 @@ export default function CropBox({
         const newY = clamp(sy + dy, 0, sy + sh - MIN_SIZE);
         h = sy + sh - newY;
         y = newY;
+      } else if (drag.mode === "n") {
+        const newY = clamp(sy + dy, 0, sy + sh - MIN_SIZE);
+        h = sy + sh - newY;
+        y = newY;
+      } else if (drag.mode === "s") {
+        h = clamp(sh + dy, MIN_SIZE, 1 - sy);
+      } else if (drag.mode === "w") {
+        const newX = clamp(sx + dx, 0, sx + sw - MIN_SIZE);
+        w = sx + sw - newX;
+        x = newX;
+      } else if (drag.mode === "e") {
+        w = clamp(sw + dx, MIN_SIZE, 1 - sx);
       }
 
       onChange({ x, y, w, h });
@@ -123,6 +133,7 @@ export default function CropBox({
 
   return (
     <div
+      ref={ref}
       onPointerDown={(e) => startDrag(e, "move")}
       className="absolute"
       style={{
@@ -146,12 +157,22 @@ export default function CropBox({
 
       {selected && (
         <>
+          {/* Corners — resize width and height together */}
           <div style={{ ...handleStyle, left: -5, top: -5, cursor: "nwse-resize" }} onPointerDown={(e) => startDrag(e, "nw")} />
           <div style={{ ...handleStyle, right: -5, top: -5, cursor: "nesw-resize" }} onPointerDown={(e) => startDrag(e, "ne")} />
           <div style={{ ...handleStyle, left: -5, bottom: -5, cursor: "nesw-resize" }} onPointerDown={(e) => startDrag(e, "sw")} />
           <div style={{ ...handleStyle, right: -5, bottom: -5, cursor: "nwse-resize" }} onPointerDown={(e) => startDrag(e, "se")} />
+          {/* Edges — resize only height (top/bottom) or only width (left/right) */}
+          <div style={{ ...handleStyle, left: "50%", top: -5, transform: "translateX(-50%)", cursor: "ns-resize" }} onPointerDown={(e) => startDrag(e, "n")} />
+          <div style={{ ...handleStyle, left: "50%", bottom: -5, transform: "translateX(-50%)", cursor: "ns-resize" }} onPointerDown={(e) => startDrag(e, "s")} />
+          <div style={{ ...handleStyle, top: "50%", left: -5, transform: "translateY(-50%)", cursor: "ew-resize" }} onPointerDown={(e) => startDrag(e, "w")} />
+          <div style={{ ...handleStyle, top: "50%", right: -5, transform: "translateY(-50%)", cursor: "ew-resize" }} onPointerDown={(e) => startDrag(e, "e")} />
         </>
       )}
+
+      {children}
     </div>
   );
-}
+});
+
+export default CropBox;

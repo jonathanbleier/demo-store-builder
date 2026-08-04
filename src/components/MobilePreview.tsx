@@ -267,6 +267,7 @@ function BlocksScreen({
                   <ScaledBundle origWidth={343} origHeight={171.5}>
                     <BundleCard
                       bgImage={b.config.bgImage}
+                      hideBgImage={b.config.hideBgImage}
                       bgColor={b.config.bgColor}
                       cornerRadius={b.config.cornerRadius}
                       layout={b.config.layout}
@@ -313,6 +314,7 @@ function BlocksScreen({
                     <BundleRow
                       count={2}
                       bgImage={b.config.bgImage}
+                      hideBgImage={b.config.hideBgImage}
                       bgColor={b.config.bgColor}
                       cornerRadius={b.config.cornerRadius}
                       priceButton={priceButtonSrc}
@@ -358,6 +360,7 @@ function BlocksScreen({
                     <BundleRow
                       count={3}
                       bgImage={b.config.bgImage}
+                      hideBgImage={b.config.hideBgImage}
                       bgColor={b.config.bgColor}
                       cornerRadius={b.config.cornerRadius}
                       priceButton={priceButtonSrc}
@@ -402,6 +405,7 @@ function BlocksScreen({
                     <BundleRow
                       count={4}
                       bgImage={b.config.bgImage}
+                      hideBgImage={b.config.hideBgImage}
                       priceButton={priceButtonSrc}
                       buttonAmount={b.config.buttonAmount}
                       offerFont={offerFont}
@@ -462,6 +466,7 @@ function ScaledBundle({
 /* ─── Bundle card ─── */
 interface BundleCardProps {
   bgImage?: string | null;
+  hideBgImage?: boolean;
   bgColor?: string;
   cornerRadius?: number;
   layout?: "main-sub" | "all-main" | "all-sub";
@@ -504,6 +509,7 @@ interface BundleCardProps {
 
 function BundleCard({
   bgImage,
+  hideBgImage = false,
   bgColor = "#E7CF88",
   cornerRadius = 12,
   layout = "main-sub",
@@ -616,16 +622,18 @@ function BundleCard({
       {/* Single background — full rounded rect, extends behind button */}
       <AnimatePresence mode="sync">
         <motion.div
-          key={bgImage ?? resolvedAssets.bundle1Background}
+          key={hideBgImage ? "no-image" : bgImage ?? resolvedAssets.bundle1Background}
           className="absolute inset-0 overflow-hidden"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
-          style={{ backgroundColor: bgColor, borderRadius: cornerRadius }}
+          style={{ background: bgColor, borderRadius: cornerRadius }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={bgImage ?? resolvedAssets.bundle1Background} alt="" className="h-full w-full object-cover" />
+          {!hideBgImage && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={bgImage ?? resolvedAssets.bundle1Background} alt="" className="h-full w-full object-cover" />
+          )}
         </motion.div>
       </AnimatePresence>
 
@@ -807,6 +815,7 @@ function BundleCard({
 function BundleRow({
   count,
   bgImage,
+  hideBgImage = false,
   bgColor = "#E7CF88",
   cornerRadius = 12,
   priceButton,
@@ -847,6 +856,7 @@ function BundleRow({
 }: {
   count: 2 | 3 | 4;
   bgImage?: string | null;
+  hideBgImage?: boolean;
   bgColor?: string;
   cornerRadius?: number;
   priceButton?: string;
@@ -924,14 +934,16 @@ function BundleRow({
         >
           <>
               {/* Background — image is fit (not cropped) to fill the card exactly */}
-              <div className="absolute inset-0 overflow-hidden" style={{ backgroundColor: bgColor, borderRadius: cornerRadius }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={bgImage ?? (count === 3 ? resolvedAssets.bundle3Background : resolvedAssets.bundle2Background)}
-                  alt=""
-                  className="h-full w-full"
-                  style={{ objectFit: "fill", objectPosition: "center" }}
-                />
+              <div className="absolute inset-0 overflow-hidden" style={{ background: bgColor, borderRadius: cornerRadius }}>
+                {!hideBgImage && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={bgImage ?? (count === 3 ? resolvedAssets.bundle3Background : resolvedAssets.bundle2Background)}
+                    alt=""
+                    className="h-full w-full"
+                    style={{ objectFit: "fill", objectPosition: "center" }}
+                  />
+                )}
               </div>
 
               {/* Product — position/scale/color/shadow all configurable; bundle-2 can show up to 2 items per card via auto layout */}

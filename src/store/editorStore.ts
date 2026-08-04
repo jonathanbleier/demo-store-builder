@@ -38,6 +38,10 @@ export interface BundleConfig {
   cornerRadius: number;
   bgImage: string | null;
   bgColor: string;
+  // True once the user explicitly removes the background image — distinct from bgImage
+  // being null "by default", which still falls back to the slot's default asset image.
+  // When true, no image renders at all and bgColor shows through on its own.
+  hideBgImage: boolean;
   leftDecoration: LeftDecoration;
   rightDecoration: RightDecoration;
   mainProduct: ProductItem;
@@ -74,6 +78,7 @@ export const DEFAULT_BUNDLE_CONFIG: BundleConfig = {
   cornerRadius: 12,
   bgImage: null,
   bgColor: "#E7CF88",
+  hideBgImage: false,
   leftDecoration: null,
   rightDecoration: "badge",
   mainProduct: { image: null, amount: "200,000", showSale: true, saleAmount: "100,000", visible: true },
@@ -181,6 +186,9 @@ interface EditorStore {
   items: RootItem[];
   brandKit: BrandKit;
   assetOverrides: AssetOverrides;
+  // Shared across every color picker in the app (solid hex or a `linear-gradient(...)` CSS
+  // string) — saved once, reusable from any bundle's Color section.
+  savedSwatches: string[];
 
   setActiveTab: (tab: ActiveTab) => void;
   setActiveBlock: (id: string) => void;
@@ -204,6 +212,8 @@ interface EditorStore {
   applyAssetPack: (assets: AssetPackTarget[]) => void;
   resetAssetPack: (keys: AssetPackKeyRef[]) => void;
   resetToDefaults: () => void;
+  addSwatch: (value: string) => void;
+  removeSwatch: (value: string) => void;
 }
 
 export type AssetPackTarget =
@@ -284,6 +294,7 @@ function createInitialState() {
       font: null,
     } as BrandKit,
     assetOverrides: { ...DEFAULT_ASSET_OVERRIDES },
+    savedSwatches: [] as string[],
   };
 }
 
@@ -653,4 +664,8 @@ export const useEditorStore = create<EditorStore>((set) => ({
     }),
 
   resetToDefaults: () => set(createInitialState()),
+
+  addSwatch: (value) =>
+    set((state) => (state.savedSwatches.includes(value) ? state : { savedSwatches: [...state.savedSwatches, value] })),
+  removeSwatch: (value) => set((state) => ({ savedSwatches: state.savedSwatches.filter((v) => v !== value) })),
 }));

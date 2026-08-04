@@ -22,26 +22,38 @@ export async function POST(request: NextRequest) {
 
   const formData = await request.formData();
   const image = formData.get("image");
+  const mask = formData.get("mask");
   const width = Number(formData.get("width"));
   const height = Number(formData.get("height"));
   const label = String(formData.get("label") ?? "asset");
+  const extraPrompt = String(formData.get("extraPrompt") ?? "").trim();
 
   if (!(image instanceof Blob) || !width || !height) {
     return NextResponse.json({ error: "Missing image, width, or height." }, { status: 400 });
   }
 
+  const hasMask = mask instanceof Blob;
   const size = pickSize(width, height);
-  const prompt =
-    `Recreate this ${label} as a clean, isolated game-store asset. Preserve the exact colors, ` +
-    `shapes, and details from the reference image faithfully — do not redesign or restyle it. ` +
-    `Transparent background, no drop shadow, no surrounding scene.`;
+  const basePrompt = hasMask
+    ? `Remove whatever is in the transparent (masked) areas of this ${label} and seamlessly fill them in by ` +
+      `extending the surrounding background — texture, color, and lighting. Do not add any new objects, icons, ` +
+      `or text into the filled area. Leave every unmasked pixel exactly as it is.`
+    : `Recreate this ${label} as a clean, isolated game-store asset. Preserve the exact colors, ` +
+      `shapes, and details from the reference image faithfully — do not redesign or restyle it. ` +
+      `Transparent background, no drop shadow, no surrounding scene.`;
+  // User-supplied guidance is appended, not substituted — it steers the faithful recreation
+  // above (recolor an element, drop a detail, etc.) without giving up the fidelity constraints.
+  const prompt = extraPrompt ? `${basePrompt} Additional instructions: ${extraPrompt}` : basePrompt;
 
   const openaiForm = new FormData();
   openaiForm.append("model", "gpt-image-1");
   openaiForm.append("image", image, "reference.png");
+  if (hasMask) openaiForm.append("mask", mask, "mask.png");
   openaiForm.append("prompt", prompt);
   openaiForm.append("size", size);
-  openaiForm.append("background", "transparent");
+  // Masked edits should stay opaque (we're patching a background, not cutting out a
+  // subject) — only force a transparent result for the whole-frame recreation path.
+  if (!hasMask) openaiForm.append("background", "transparent");
   openaiForm.append("n", "1");
 
   let response: Response;

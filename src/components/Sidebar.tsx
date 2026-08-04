@@ -15,7 +15,7 @@ import { DEFAULT_ASSETS } from "@/lib/defaults";
 const APPCHARGE_LOGO = "/appcharge.svg";
 
 export default function Sidebar() {
-  const { activeTab, setActiveTab, brandKit, uploadAsset, applyAssetPack, resetAssetPack, addOffer, resetToDefaults } = useEditorStore();
+  const { activeTab, setActiveTab, brandKit, uploadAsset, applyAssetPack, resetAssetPack, addOffer, resetToDefaults, setActiveBlock } = useEditorStore();
   const addBtnRef = useRef<HTMLButtonElement>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [cutterOpen, setCutterOpen] = useState(false);
@@ -128,7 +128,7 @@ export default function Sidebar() {
 
             <Tooltip content="Cutter" side="bottom">
               <button
-                onClick={() => setCutterOpen(true)}
+                onClick={() => { setActiveBlock(""); setCutterOpen(true); }}
                 className="flex h-9 w-9 items-center justify-center rounded-md border-[0.5px] border-[#e4e4e7] bg-white text-[#7B7B7B] transition-colors duration-150 hover:bg-[#f9f9fa]"
                 aria-label="Cutter"
               >
